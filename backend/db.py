@@ -89,6 +89,7 @@ def iniciar():
                 "INSERT INTO planes_confirmados VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (p["fecha_noche"], p["etiqueta"], json.dumps(p["ruta"]), json.dumps(p["kpis"]),
                  json.dumps(p["hoja_de_ruta"]), p["confirmado_el"], "importado")))
+        _sembrar_usuarios_iniciales(c)           # cuentas de prueba para la demo (idempotente: no pisa las que ya existan)
         c.execute("DELETE FROM sesiones WHERE caduca_el < ?", (ahora(),))
 
 
@@ -97,6 +98,17 @@ def _importar_json(c, nombre, insertar):
     if os.path.exists(ruta):
         with open(ruta, encoding="utf-8") as f:
             insertar(json.load(f))
+
+
+def _sembrar_usuarios_iniciales(c):
+    """Cuentas de prueba (rol jefe) de usuarios_iniciales.json. Se ejecuta en cada arranque; INSERT OR IGNORE no toca las existentes."""
+    ruta = os.path.join(AQUI, "usuarios_iniciales.json")
+    if os.path.exists(ruta):
+        with open(ruta, encoding="utf-8") as f:
+            for correo, u in json.load(f).items():
+                if u.get("rol") == "jefe":       # nunca se siembra un administrador desde este archivo
+                    c.execute("INSERT OR IGNORE INTO usuarios VALUES (?, ?, ?, ?, ?, ?)",
+                              (correo, u["nombre"], u["rol"], u["sal"], u["hash"], ahora()))
 
 
 def _importar_usuarios(c):
