@@ -16,8 +16,8 @@ const ESCENARIOS = [{ valor: 'esperado', texto: 'Demanda esperada' }, { valor: '
 
 const mezcla = (a, b, t) => '#' + [0, 2, 4].map((i) => Math.round(parseInt(a.slice(1 + i, 3 + i), 16) * (1 - t) + parseInt(b.slice(1 + i, 3 + i), 16) * t).toString(16).padStart(2, '0')).join('')
 // Escala de calor: crema (poca demanda) → naranja → rojo oscuro (mucha)
-export const colorDemanda = (t) => { t = Math.max(0, Math.min(1, t)); return t < 0.5 ? mezcla('#FFF7E6', '#F6A63B', t * 2) : mezcla('#F6A63B', '#B2182B', (t - 0.5) * 2) }
-const GRAD = 'linear-gradient(90deg,#FFF7E6,#F6A63B,#B2182B)'
+export const colorDemanda = (t) => { t = Math.max(0, Math.min(1, t)); return t < 0.5 ? mezcla('#fdf3ea', '#e07a5f', t * 2) : mezcla('#e07a5f', '#8f3520', (t - 0.5) * 2) }
+const GRAD = 'linear-gradient(90deg,#eef4ef,#9fb2a6,#5b6b63)'
 
 const sum = (a) => a.reduce((x, y) => x + y, 0)
 const argmax = (a) => a.reduce((m, v, i) => (v > a[m] ? i : m), 0)
@@ -102,13 +102,13 @@ export function VistaDemanda({ formato, Seg }) {
         <div className="flex items-center gap-3 flex-wrap mb-1">
           <div>
             <h3 className="text-[17px] font-bold">Viajes esperados mañana por zona y {franjas ? 'franja del día' : 'hora'}</h3>
-            <p className="text-[12.5px] text-muted">Cuanto más oscura la celda, más viajes. El contorno negro marca la hora punta de cada zona. Pulsa una zona para ver su perfil por hora.</p>
+            <p className="text-[12.5px] text-muted">Cuanto más oscura la celda, más viajes. El contorno negro marca la hora punta de cada zona.</p>
           </div>
           <Seg className="ml-auto" valor={esc} onChange={setEsc} opciones={ESCENARIOS} />
         </div>
         <div className="h-[22px] text-[13px] font-semibold mb-1" aria-live="polite">
           {hovInfo
-            ? <>{ZONAS[hovInfo.z]} · {franjas ? `${hovInfo.c.label} (${hovInfo.c.sub})` : horaTxt(hovInfo.c.h0)}: <span className="text-[#B2182B]">{num(hovInfo.v, franjas ? 0 : 1)} viajes</span><span className="text-muted font-normal"> · el {pct(hovInfo.v, totZona[hovInfo.z])} % de la demanda de la zona</span></>
+            ? <>{ZONAS[hovInfo.z]} · {franjas ? `${hovInfo.c.label} (${hovInfo.c.sub})` : horaTxt(hovInfo.c.h0)}: <span className="text-[#5b6b63]">{num(hovInfo.v, franjas ? 0 : 1)} viajes</span><span className="text-muted font-normal"> · el {pct(hovInfo.v, totZona[hovInfo.z])} % de la demanda de la zona</span></>
             : <span className="text-muted font-normal">Pasa el ratón por una celda para ver el detalle.</span>}
         </div>
 
@@ -140,8 +140,8 @@ export function VistaDemanda({ formato, Seg }) {
                   return (
                     <div key={c.id} role="cell" aria-label={`${z}, ${franjas ? c.label : horaTxt(c.h0)}: ${num(v, 1)} viajes${esPico ? ', hora punta' : ''}`}
                       onMouseEnter={() => setHov({ z: zi, c: ci })} onMouseLeave={() => setHov(null)} onClick={() => setZsel((s) => (s === zi ? null : zi))}
-                      className={`h-[44px] rounded-[4px] flex items-center justify-center text-[11.5px] font-semibold cursor-pointer transition-transform hover:scale-[1.12] hover:z-10 relative ${esPico ? 'outline outline-2 outline-ink -outline-offset-2' : ''}`}
-                      style={{ background: colorDemanda(t), color: t > 0.55 ? '#fff' : '#3a2b1c' }}>{fmtCelda(v, franjas)}</div>
+                      className={`h-[44px] rounded-[4px] flex items-center justify-center text-[11.5px] font-semibold cursor-pointer transition-transform hover:scale-[1.12] hover:z-10 relative ${esPico ? 'outline outline-2 outline-brand -outline-offset-2' : ''}`}
+                      style={{ background: colorDemanda(t), color: t > 0.55 ? '#ffffff' : '#5b6b63' }}>{fmtCelda(v, franjas)}</div>
                   )
                 })}
                 <div role="cell" className="h-[44px] rounded-[4px] bg-surface-2 flex items-center justify-center text-[12.5px] font-bold">{num(totZona[zi])}</div>
@@ -152,7 +152,7 @@ export function VistaDemanda({ formato, Seg }) {
             <span className="text-[13px] font-bold self-center">Total</span>
             {cols.map((c, ci) => (
               <div key={c.id} role="cell" className="h-[34px] rounded-[4px] flex items-center justify-center text-[11px] font-bold border border-border"
-                style={{ background: colorDemanda(totCol[ci] / maxTotCol), color: totCol[ci] / maxTotCol > 0.55 ? '#fff' : '#3a2b1c' }}>{fmtCelda(totCol[ci], true)}</div>
+                style={{ background: colorDemanda(totCol[ci] / maxTotCol), color: totCol[ci] / maxTotCol > 0.55 ? '#ffffff' : '#5b6b63' }}>{fmtCelda(totCol[ci], true)}</div>
             ))}
             <div className="h-[34px] rounded-[4px] bg-cta text-white flex items-center justify-center text-[12.5px] font-bold">{num(total)}</div>
           </div>
@@ -161,14 +161,14 @@ export function VistaDemanda({ formato, Seg }) {
         <div className="flex items-center gap-2.5 text-[12.5px] text-muted mt-3 flex-wrap">
           Pocos viajes<span className="h-2.5 w-[200px] rounded-full inline-block" style={{ background: GRAD }} />Muchos (máx. {num(maxEsc, franjas ? 0 : 1)})
           <span className="mx-1">·</span>Misma escala en los tres escenarios.
-          <span className="ml-auto"><i className="inline-block w-3.5 h-3.5 rounded-[3px] outline outline-2 outline-ink -outline-offset-2 mr-1.5 align-[-3px]" />Hora punta de la zona</span>
+          <span className="ml-auto"><i className="inline-block w-3.5 h-3.5 rounded-[3px] outline outline-2 outline-brand -outline-offset-2 mr-1.5 align-[-3px]" />Hora punta de la zona</span>
         </div>
       </Tarjeta>
 
       <div className="grid gap-4 items-start" style={{ gridTemplateColumns: 'minmax(0,1.35fr) minmax(0,1fr)' }}>
         <Tarjeta className="px-5 py-4">
           <h3 className="text-[16px] font-bold">Horas punta de cada zona</h3>
-          <p className="text-[12.5px] text-muted mb-2">Para cada zona, su hora punta y la ventana de 4 horas más cargada: es cuando más patinetes cargados hacen falta allí. Pulsa una zona para ver su perfil.</p>
+          <p className="text-[12.5px] text-muted mb-2">Para cada zona, su hora punta y la ventana de 4 horas más cargada. Es cuando más patinetes cargados hacen falta allí.</p>
           <div className="overflow-x-auto">
             <table className="w-full text-[13px] border-collapse" aria-label="Horas punta por zona y patinetes cargados de cada plan">
               <thead className="bg-surface"><tr>
@@ -196,12 +196,12 @@ export function VistaDemanda({ formato, Seg }) {
           <div style={{ height: 260 }} role="img" aria-label="Perfil horario de la demanda">
             <ResponsiveContainer>
               <BarChart data={perfil} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap="12%">
-                <CartesianGrid stroke="#EEEEEE" vertical={false} />
-                <XAxis dataKey="h" tick={{ fontSize: 11 }} stroke="#AFAFAF" interval={1} />
-                <YAxis tick={{ fontSize: 11, fill: '#6B6B6B' }} stroke="#AFAFAF" width={34} tickFormatter={(v) => num(v)} />
+                <CartesianGrid stroke="#eef4ef" vertical={false} />
+                <XAxis dataKey="h" tick={{ fontSize: 11 }} stroke="#9fb2a6" interval={1} />
+                <YAxis tick={{ fontSize: 11, fill: '#5b6b63' }} stroke="#9fb2a6" width={34} tickFormatter={(v) => num(v)} />
                 <Tooltip content={tipPerfil} cursor={{ fill: 'rgba(0,0,0,.05)' }} />
                 <Bar dataKey="v" radius={[3, 3, 0, 0]} isAnimationActive={false}>
-                  {perfil.map((p) => <Cell key={p.h} fill={top3.includes(p.h) ? '#B2182B' : colorDemanda(0.25 + 0.4 * (p.v / perfilMax))} />)}
+                  {perfil.map((p) => <Cell key={p.h} fill={top3.includes(p.h) ? '#5b6b63' : colorDemanda(0.25 + 0.4 * (p.v / perfilMax))} />)}
                 </Bar>
               </BarChart>
             </ResponsiveContainer>

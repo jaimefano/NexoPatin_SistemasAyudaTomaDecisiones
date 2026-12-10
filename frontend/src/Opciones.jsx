@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { postPlanes, postKpisRutas } from './api.js'
 import { useSesion } from './store.jsx'
-import { Cabecera, Tarjeta, Camion, Boton, Recalculando, useLento, IconFlecha } from './components/ui.jsx'
+import { Cabecera, Tarjeta, Camion, Boton, Recalculando, useLento } from './components/ui.jsx'
 import Bandeja from './components/Bandeja.jsx'
-import Filtros, { valorPlan } from './components/Filtros.jsx'
+import { FiltrosBarra, PanelFiltros, valorPlan } from './components/Filtros.jsx'
 import TablaPlanes, { valorOrden } from './components/TablaPlanes.jsx'
 import ScatterPlanes from './components/ScatterPlanes.jsx'
 import { MinimapaPlan } from './components/MapView.jsx'
@@ -28,8 +28,18 @@ export default function Opciones({ estado, mapa, etiqueta, pasos, ir }) {
   const [visibles, setVisibles] = useState(PASO_FILAS)
   const [aviso, setAviso] = useState(null)
   const [ampliado, setAmpliado] = useState(false)
+  const [intro, setIntro] = useState(() => { try { return !sessionStorage.getItem('intro_seleccionar') } catch { return false } })   // texto introductorio (una vez por sesión)
+  const cerrarIntro = () => { setIntro(false); try { sessionStorage.setItem('intro_seleccionar', '1') } catch { /* sin almacenamiento */ } }
+  useEffect(() => {
+    if (!intro) return
+    const t = (e) => e.key === 'Escape' && cerrarIntro()
+    window.addEventListener('keydown', t)
+    return () => window.removeEventListener('keydown', t)
+  }, [intro])
   const [demandaAbierta, setDemandaAbierta] = useState(false)   // ventana con la demanda de mañana
   const [formatoDemanda, setFormatoDemanda] = useState('calor')
+  const [vista, setVista] = useState('lista')                 // 'lista' | 'grafico'
+  const [panel, setPanel] = useState(null)                    // panel de filtros: null | 'indicadores' | 'tareas' | 'limites'
   const temporizador = useRef(0)
   useEffect(() => {
     if (!demandaAbierta) return
@@ -132,9 +142,14 @@ export default function Opciones({ estado, mapa, etiqueta, pasos, ir }) {
   if (error) return <div className="p-10" role="alert"><h1 className="text-2xl font-bold">No se pueden cargar los planes</h1><p className="mt-2 mb-4 text-muted">{error}</p><Boton variante="primario" onClick={() => setIntento((n) => n + 1)}>Reintentar</Boton></div>
 
   return (
-    <div className="flex flex-col min-h-[800px]" style={{ height: 'calc(100vh / var(--escala, 1) - 48px)' }}>
-      <Cabecera titulo="Seleccionar para esta noche" contador={datos ? num(filtrados.length) : '…'} etiqueta={etiqueta} pasos={pasos} extra={<Recalculando activo={lento} />}
-        miga={[{ texto: 'Planificación', onClick: () => ir('/opciones') }, { texto: `Noche del ${etiqueta.split(' · ')[0]}` }, { texto: 'Seleccionar' }]} />
+    <div className="flex flex-col min-h-[800px]" style={{ height: 'calc(100vh / var(--escala, 1) - 48px - var(--alto-cabecera, 0px))' }}>
+      <Cabecera titulo="Marca de 2 a 3 planes en la tabla para compararlos" etiqueta={etiqueta}
+        subtitulo={<><p>Planes mostrados: <span className="font-semibold text-ink">{datos ? num(filtrados.length) : '…'}</span></p></>} extra={<>
+        <Recalculando activo={lento} />
+        <button type="button" onClick={() => setIntro(true)} aria-haspopup="dialog" className="inline-flex h-9 items-center gap-2 rounded-full border border-border-strong bg-white pl-1.5 pr-4 text-[13px] font-medium hover:border-brand">
+          <span aria-hidden="true" className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand text-[13px] font-bold text-white">?</span>Cómo se usa
+        </button>
+      </>} />
       <Bandeja bandeja={s.bandeja} quitar={quitar} aviso={aviso} onCrear={() => ir('/plan-propio')} onComparar={() => ir('/comparar')} />
 
       {!datos ? (
@@ -145,22 +160,24 @@ export default function Opciones({ estado, mapa, etiqueta, pasos, ir }) {
         </Tarjeta>
       ) : (
         <>
-          <Filtros planes={datos.planes} estado={estado} filtros={f} accion={<button type="button" onClick={() => ir('/limites')} className="inline-flex items-center gap-1.5 rounded-full h-10 px-4 text-[13px] font-semibold border border-border bg-white hover:border-accent transition-colors">Establecer límites a los planes <IconFlecha size={14} /></button>} setFiltros={(v) => set((o) => ({ filtros: { ...o.filtros, ...v } }))}
+          <FiltrosBarra acciones={<div className="flex items-center gap-3">
+          <Segmentado valor={vista} onChange={setVista} opciones={[{ valor: 'lista', texto: 'Lista' }, { valor: 'grafico', texto: 'Gráfico' }]} />
+        </div>} filtros={f} setFiltros={(v) => set((o) => ({ filtros: { ...o.filtros, ...v } }))} onAbrir={setPanel}
             resumen={<span title={`${num(datos.n_generados)} planes generados · ${num(datos.n_factibles)} tras el primer filtro`}>{num(filtrados.length)} de {num(datos.planes.length)} planes</span>} />
+          <PanelFiltros vista={panel} setVista={setPanel} onCerrar={() => setPanel(null)} planes={datos.planes} filtros={f} setFiltros={(v) => set((o) => ({ filtros: { ...o.filtros, ...v } }))}
+            estado={estado} limites={s.limites} ir={ir} nResultados={filtrados.length} />
           <div className="grid gap-4 flex-1 min-h-0 transition-[grid-template-columns] duration-300 ease-out"
             style={{ gridTemplateColumns: `minmax(0,1fr) ${ampliado ? 'min(calc(100% - 548px), 980px)' : '360px'}` }}>
             <section className="min-h-0 flex flex-col border-y border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-cta" tabIndex={0} onKeyDown={teclas} aria-label="Tabla de planes (flechas arriba y abajo para moverte, barra espaciadora para marcar en la bandeja)">
-              <TablaPlanes cargando={cargando} compacta={ampliado} planes={ordenados} nada={datos.nada} bandeja={s.bandeja} previoId={previoId} marcadoId={marcado}
+              {vista === 'lista' || ampliado ? (
+                <TablaPlanes cargando={cargando} compacta={ampliado} planes={ordenados} nada={datos.nada} bandeja={s.bandeja} previoId={previoId} marcadoId={marcado}
                 onHover={setHover} onMarcar={setMarcado} onAlternar={alternarPlan} orden={s.orden} setOrden={(o) => set({ orden: o })}
                 visibles={visibles} masVisibles={() => setVisibles((v) => v + PASO_FILAS)} />
+              ) : (
+                <ScatterPlanes mostrarTodos planes={ordenados} todos={datos.planes} propios={propios} nada={datos.nada} ejes={s.ejes} setEjes={(e) => set({ ejes: e })} bandeja={s.bandeja} previoId={previoId} onHover={setHover} onAlternar={alternarPlan} />
+              )}
             </section>
             <div className="flex flex-col gap-4 min-h-0">
-              <button type="button" onClick={() => setDemandaAbierta(true)} aria-haspopup="dialog" aria-label="Ver la demanda de mañana por zona y hora"
-                className="group shrink-0 flex items-center gap-3 h-12 rounded-2xl border-[3px] border-cta bg-white hover:border-cta-hover px-3 text-[14px] font-semibold transition-colors">
-                <MiniCalor className="w-[88px] h-[28px] rounded-md overflow-hidden shrink-0" />
-                <span className="flex-1 text-left">Demanda de mañana</span>
-                <IconFlecha size={16} className="text-muted group-hover:text-ink" />
-              </button>
               {/* Ampliada: la columna se ensancha empujando la tabla, y la tarjeta ocupa todo el alto con el mapa y los camiones */}
               {(() => {
                 const vp = ampliado ? ampliable : previo          // ampliada: se conserva el último plan visto al mover el ratón
@@ -174,7 +191,7 @@ export default function Opciones({ estado, mapa, etiqueta, pasos, ir }) {
                     </div>
                     <div className={ampliado ? 'flex gap-5 flex-1 min-h-0' : ''}>
                       <div className={ampliado ? 'flex-1 min-w-0 flex flex-col' : ''}>
-                        <MinimapaPlan mapa={mapa} ruta={vp?.ruta} detalle={ampliado} color={ampliado ? undefined : '#000000'} className={ampliado ? 'w-full flex-1 min-h-0' : 'w-full h-[135px]'} />
+                        <MinimapaPlan mapa={mapa} ruta={vp?.ruta} detalle={ampliado} color={ampliado ? undefined : '#5b6b63'} className={ampliado ? 'w-full flex-1 min-h-0' : 'w-full h-[135px]'} />
                         <div className="text-[12.5px] text-muted mt-2 h-[36px] overflow-hidden leading-[18px]">{vp ? `${vp.n_tareas} ${vp.n_tareas === 1 ? 'tarea' : 'tareas'}${vp.minutos != null ? ` · ${num(vp.minutos)} min de camión` : ''}` : 'Pasa el ratón por un plan o un punto para ver sus tareas en el mapa.'}</div>
                       </div>
                       {ampliado && (
@@ -194,8 +211,39 @@ export default function Opciones({ estado, mapa, etiqueta, pasos, ir }) {
                   </Tarjeta>
                 )
               })()}
-              {!ampliado && <ScatterPlanes planes={ordenados} todos={datos.planes} propios={propios} nada={datos.nada} ejes={s.ejes} setEjes={(e) => set({ ejes: e })} bandeja={s.bandeja}
-                previoId={previoId} onHover={setHover} onAlternar={alternarPlan} />}
+              {!ampliado && (() => {
+                const nFiltros = Object.keys(f.rangos).length + (f.tareas.length ? 1 : 0) + Object.keys(f.minZona || {}).length + (f.q.trim() ? 1 : 0)
+                return (
+                  <Tarjeta className="px-6 py-6">
+                    <h3 className="text-[19px] font-bold leading-tight">{nFiltros ? 'Tu búsqueda, acotada' : 'Acota tu búsqueda'}</h3>
+                    <p className="mt-2 text-[14px] leading-relaxed text-muted">
+                      {nFiltros
+                        ? <>Con tus filtros quedan <b className="text-ink">{num(filtrados.length)}</b> de {num(datos.planes.length)} planes. Puedes afinar más o borrarlos.</>
+                        : <>Hay <b className="text-ink">{num(datos.planes.length)}</b> planes posibles. Usa los filtros para quedarte solo con los que cumplan lo que te importa esta noche.</>}
+                    </p>
+                    <div className="mt-4 grid gap-2">
+                      {[['indicadores', 'Por indicadores', 'Beneficio, viajes perdidos, coste…'], ['tareas', 'Por tareas y zonas', 'Cuántas tareas y qué queda en cada zona'], ['limites', 'Por límites', 'Coste, demanda y reserva del taller']].map(([id, t, d]) => (
+                        <button key={id} type="button" onClick={() => setPanel(id)} className="group flex items-center justify-between gap-3 rounded-2xl border border-border px-4 py-3 text-left hover:border-brand">
+                          <span><b className="block text-[14px]">{t}</b><span className="text-[12.5px] text-muted">{d}</span></span>
+
+                        </button>
+                      ))}
+                    </div>
+                  </Tarjeta>
+                )
+              })()}
+              {!ampliado && (
+                <Tarjeta className="px-6 py-6">
+                  <h3 className="text-[19px] font-bold leading-tight">Demanda de mañana</h3>
+                  <p className="mt-2 text-[14px] leading-relaxed text-muted">Consulta cuándo y dónde habrá más viajes para elegir los planes que dejan patinetes cargados donde hacen falta.</p>
+                  <button type="button" onClick={() => setDemandaAbierta(true)} aria-haspopup="dialog" className="group mt-4 flex w-full items-center gap-4 rounded-2xl border border-border px-4 py-3 text-left hover:border-brand">
+                    <MiniCalor className="h-[40px] w-[88px] shrink-0 overflow-hidden rounded-lg" />
+                    <span className="flex-1"><b className="block text-[14px]">Ver la demanda de mañana</b><span className="text-[12.5px] text-muted">Por zona y por hora</span></span>
+
+                  </button>
+                </Tarjeta>
+              )}
+
             </div>
           </div>
         </>
@@ -212,6 +260,23 @@ export default function Opciones({ estado, mapa, etiqueta, pasos, ir }) {
               <Boton onClick={() => setDemandaAbierta(false)} autoFocus>Cerrar</Boton>
             </div>
             <VistaDemanda formato={formatoDemanda} Seg={Segmentado} />
+          </div>
+        </div>
+      )}
+      {intro && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 p-6" onMouseDown={(e) => e.target === e.currentTarget && cerrarIntro()}>
+          <div role="dialog" aria-modal="true" aria-labelledby="titulo-intro" className="w-full max-w-[640px] rounded-3xl bg-white p-10 shadow-[0_20px_60px_rgba(0,0,0,.35)]">
+            <h2 id="titulo-intro" className="text-[30px] font-bold leading-tight tracking-[-0.02em]">Elige los planes que quieres comparar</h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-muted">El sistema ha montado cientos de planes para repartir los patinetes esta noche. Cada fila de la tabla es un plan completo con lo que supondría frente a no hacer nada. No tienes que mirarlos todos.</p>
+            <ol className="mt-6 grid gap-3">
+              {[['Mira la tabla', 'Cada columna es un indicador. Puedes ordenarla pulsando su título, o acotar los planes con Filtros.'], ['Marca de 2 a 3 planes', 'Con la casilla de la izquierda. Se van colocando en tu bandeja, arriba.'], ['Pulsa Comparar', 'En el siguiente paso los verás lado a lado. Si prefieres otra ruta, también puedes crear un plan propio.']].map(([t, d], i) => (
+                <li key={t} className="flex items-start gap-4 rounded-2xl bg-surface px-5 py-4">
+                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-[14px] font-bold text-white">{i + 1}</span>
+                  <div><div className="font-semibold">{t}</div><div className="text-[13.5px] leading-snug text-muted">{d}</div></div>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-8 flex justify-end"><Boton variante="primario" onClick={cerrarIntro} autoFocus>Entendido</Boton></div>
           </div>
         </div>
       )}

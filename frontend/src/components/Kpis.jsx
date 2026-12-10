@@ -15,7 +15,7 @@ export default function Kpis({ base, preview, limites, compact, cargando }) {
   return (
     <div className={`grid grid-cols-5 gap-4 ${cargando ? 'dim' : ''}`}>
       {tarjetas.map((t) => (
-        <div key={t.id} className={`bg-white border border-border rounded-2xl ${compact ? 'px-4 py-2.5' : 'px-5 pt-4 pb-3.5'}`}>
+        <div key={t.id} className={`panel rounded-2xl ${compact ? 'px-4 py-2.5' : 'px-5 pt-4 pb-3.5'}`}>
           <div className="text-[13px] text-muted">{t.titulo || METRICAS[t.id].nombre}</div>
           <div className={`flex items-baseline gap-1.5 ${compact ? 'mt-0' : 'mt-1 mb-2.5 pb-2.5 border-b border-border'}`}>
             <span className={`font-semibold leading-tight ${compact ? 'text-[24px]' : 'text-[30px]'}`}>{t.valor}</span>

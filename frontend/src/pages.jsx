@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useEvaluacion } from './hooks.js'
 import MapView from './components/MapView.jsx'
-import { Boton, Camion, Cabecera, Tarjeta, IconAtras, IconFlecha } from './components/ui.jsx'
+import { Boton, Camion, Cabecera, Tarjeta, IconAtras } from './components/ui.jsx'
 import { ZONAS, claseVar, textoTarea, num, sgn } from './utils.js'
 
 
@@ -12,7 +12,7 @@ export function Limites({ limites, setLimites, reserva, onVolver }) {
       <label className="font-semibold block mb-1" htmlFor={clave}>{etiqueta}</label>
       <p className="text-[13px] text-muted mb-3">{ayuda}</p>
       <div className="flex items-center gap-3">
-        <input id={clave} type="number" min="0" className="bg-surface rounded-[10px] h-12 px-3 w-40 outline-none" placeholder="Sin límite"
+        <input id={clave} type="number" min="0" className="bg-white border border-campo hover:border-ink focus:border-cta focus:ring-2 focus:ring-cta/25 rounded-[10px] h-12 px-3 w-40 outline-none" placeholder="Sin límite"
           value={limites[clave] == null ? '' : conv(limites[clave])} onChange={(e) => setLimites({ ...limites, [clave]: e.target.value === '' ? null : inv(Number(e.target.value)) })} />
         <span className="text-muted">{unidad}</span>
         {limites[clave] != null && <Boton className="ml-auto !h-10" onClick={() => setLimites({ ...limites, [clave]: null })}>Quitar límite</Boton>}
@@ -21,7 +21,7 @@ export function Limites({ limites, setLimites, reserva, onVolver }) {
   )
   return (
     <div className="pt-9 max-w-[760px]">
-      <Cabecera titulo="Límites" miga={[{ texto: 'Planificación', onClick: onVolver }, { texto: 'Límites' }]}
+      <Cabecera titulo="Límites"
         extra={<Boton className="ml-4" onClick={onVolver}><IconAtras size={18} /> Volver</Boton>} />
       <p className="text-muted mb-6">Al cambiar un límite, la lista de <b className="text-ink">Seleccionar</b> se regenera: los planes que lo incumplen salen de la lista. Tus planes propios <b className="text-ink">avisan, no bloquean</b>: salen marcados con ⚠ y se pueden usar igualmente. Solo las reglas físicas (360 min, 20 por viaje, stock del taller, bajos disponibles) bloquean.</p>
       <div className="space-y-4">
@@ -48,7 +48,7 @@ export function Anadir({ estado, mapa, base, ruta, limites, capa, setCapa, fecha
   const { ev, cargando } = useEvaluacion({ ruta, limites, camion: f.camion, tarea, comparar: false, activo: paso >= 2 || !!tarea })
   const libres = (c) => 360 - (base.tiempos[String(c)] || 0)
   const problemas = ev?.problemas || []
-  const sel = 'bg-surface-2 rounded-[10px] h-12 px-3 w-full outline-none'
+  const sel = 'bg-white border border-campo hover:border-ink focus:border-cta focus:ring-2 focus:ring-cta/25 rounded-[10px] h-12 px-3 w-full outline-none'
   const tipo = (id, titulo, texto) => (
     <button key={id} onClick={() => setF({ ...f, modo: id })} aria-pressed={f.modo === id}
       className={`text-left rounded-2xl p-5 bg-white ${f.modo === id ? 'border-2 border-accent' : 'border border-border'}`}>
@@ -67,8 +67,7 @@ export function Anadir({ estado, mapa, base, ruta, limites, capa, setCapa, fecha
 
   return (
     <div className="pt-9 pb-28">
-      <Cabecera titulo="Añadir una tarea" etiqueta={etiqueta} pasos={pasos}
-        miga={[{ texto: 'Planificación', onClick: onCancelar }, { texto: `Noche del ${fecha}`, onClick: onCancelar }, { texto: 'Plan propio', onClick: onCancelar }, { texto: 'Añadir tarea' }]} />
+      <Cabecera titulo="Añadir una tarea" etiqueta={etiqueta} />
 
       <div className="grid gap-8 mt-8" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.1fr)' }}>
         <div>
@@ -117,13 +116,13 @@ export function Anadir({ estado, mapa, base, ruta, limites, capa, setCapa, fecha
               {ev?.avisos?.length > 0 && <p className="mt-3 text-warning-ink text-[13px]">⚠ Incumple un límite: {ev.avisos.join(' · ')}. Puedes añadirla igualmente.</p>}
             </>
           )}
-          {problemas.length > 0 && paso >= 2 && <div role="alert" className="mt-4 bg-[#FDECEA] text-negative rounded-xl p-3 text-[13px]">{problemas.map((p, i) => <div key={i}>{p}</div>)}</div>}
+          {problemas.length > 0 && paso >= 2 && <div role="alert" className="mt-4 bg-coral-bg text-negative rounded-xl p-3 text-[13px]">{problemas.map((p, i) => <div key={i}>{p}</div>)}</div>}
         </div>
         <MapView mapa={mapa} flota={base.flota} preview={ev && tarea ? { ...ev, tarea } : null} ruta={ruta} capa={capa} setCapa={setCapa} zonaSel={f.zona}
           demandaZona={estado.demanda_zona} perdidosZona={base.perdidos_zona} onZona={(z) => paso === 1 && elegirZona(z)} altura={600} interactivo={paso === 1} />
       </div>
 
-      <div className="fixed left-[92px] right-0 bottom-0 bg-white border-t border-border h-[84px] px-8 flex items-center gap-8 z-30">
+      <div className="fixed left-0 right-0 bottom-0 bg-white border-t border-border h-[84px] px-10 flex items-center gap-8 z-30">
         <div className="w-[220px]">
           <div className="font-semibold mb-2">Paso {paso} de 3</div>
           <div className="h-1.5 rounded-full bg-surface-2"><div className="h-full rounded-full bg-accent transition-all" style={{ width: (paso / 3) * 100 + '%' }} /></div>
@@ -136,7 +135,7 @@ export function Anadir({ estado, mapa, base, ruta, limites, capa, setCapa, fecha
           {paso > 1 && <Boton onClick={() => setPaso(paso - 1)}><IconAtras size={18} /> Atrás</Boton>}
           <Boton onClick={onCancelar}>Cancelar</Boton>
           {paso < 3 ? (
-            <Boton variante="primario" disabled={!f.zona || (paso === 2 && (problemas.length > 0 || cargando))} onClick={() => setPaso(paso + 1)}>{paso === 1 ? 'Ver cantidades' : 'Revisar'} <IconFlecha size={18} /></Boton>
+            <Boton variante="primario" disabled={!f.zona || (paso === 2 && (problemas.length > 0 || cargando))} onClick={() => setPaso(paso + 1)}>{paso === 1 ? 'Ver cantidades' : 'Revisar'}</Boton>
           ) : (
             <Boton variante="primario" disabled={!ev || cargando || problemas.length > 0} onClick={() => onAnadir(f.camion, tarea)}>Añadir a la ruta</Boton>
           )}

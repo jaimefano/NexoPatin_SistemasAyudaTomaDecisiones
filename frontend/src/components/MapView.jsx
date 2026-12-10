@@ -14,8 +14,8 @@ const LW = 196
 
 // Paleta del mapa (neutros cálidos; el agua, apagada)
 const C = {
-  suburbio: '#E7E5E0', ciudad: '#EEECE7', sinServicio: '#E2DFD9', calle: '#FFFFFF', bordeCalle: '#D6D2CA',
-  agua: '#D7E1E3', textoAgua: '#7B9296', limite: '#ABA59C', estacion: '#2A2A2A', texto: '#2F2C29',
+  suburbio: '#e6ede6', ciudad: '#f0f5ef', sinServicio: '#e2e8e2', calle: '#ffffff', bordeCalle: '#d3ddd5',
+  agua: '#cfe3e6', textoAgua: '#4f7f88', limite: '#9fb2a6', estacion: '#33634d', texto: '#5b6b63',
 }
 
 // Cuadrícula de Chicago: el 0 este-oeste es State St y el 0 norte-sur, Madison St; hay una avenida principal cada milla.
@@ -130,13 +130,13 @@ function Contornos({ P, uid, sel, grosor = 1 }) {
       <defs>
         {zonas.map((z, i) => (
           <mask key={z} id={`${uid}-zm${i}`} maskUnits="userSpaceOnUse" x={-2000} y={-2000} width={W + 4000} height={H + 4000}>
-            <rect x={-2000} y={-2000} width={W + 4000} height={H + 4000} fill="#fff" />
-            <g fill="#000">{P.caminos.filter((c) => c.zona === z).map((c, j) => <path key={j} d={c.d} fillRule="evenodd" />)}</g>
+            <rect x={-2000} y={-2000} width={W + 4000} height={H + 4000} fill="#ffffff" />
+            <g fill="#2f9e77">{P.caminos.filter((c) => c.zona === z).map((c, j) => <path key={j} d={c.d} fillRule="evenodd" />)}</g>
           </mask>
         ))}
       </defs>
       {zonas.map((z, i) => (
-        <g key={z} mask={`url(#${uid}-zm${i})`} fill="none" stroke={sel === z ? '#000' : C.limite} strokeWidth={(sel === z ? 6 : 3) * grosor} strokeLinejoin="round" opacity={z === 'Sin servicio' ? 0.5 : 1}>
+        <g key={z} mask={`url(#${uid}-zm${i})`} fill="none" stroke={sel === z ? '#33634d' : C.limite} strokeWidth={(sel === z ? 6 : 3) * grosor} strokeLinejoin="round" opacity={z === 'Sin servicio' ? 0.5 : 1}>
           {P.caminos.filter((c) => c.zona === z).map((c, j) => <path key={j} d={c.d} fillRule="evenodd" />)}
         </g>
       ))}
@@ -166,9 +166,9 @@ function Estaciones({ P, r = 9, borde = 4 }) {
   const t = P.pts.Taller
   return (
     <g pointerEvents="none">
-      {ZONAS.map((z) => <circle key={z} cx={P.pts[z][0]} cy={P.pts[z][1]} r={r} fill="#fff" stroke={C.estacion} strokeWidth={borde} />)}
+      {ZONAS.map((z) => <circle key={z} cx={P.pts[z][0]} cy={P.pts[z][1]} r={r} fill="#ffffff" stroke={C.estacion} strokeWidth={borde} />)}
       <rect x={t[0] - r * 1.45} y={t[1] - r * 1.45} width={r * 2.9} height={r * 2.9} rx={r * 0.55} fill={C.estacion} />
-      <rect x={t[0] - r * 0.7} y={t[1] - r * 0.7} width={r * 1.4} height={r * 1.4} rx={r * 0.25} fill="#fff" />
+      <rect x={t[0] - r * 0.7} y={t[1] - r * 0.7} width={r * 1.4} height={r * 1.4} rx={r * 0.25} fill="#ffffff" />
     </g>
   )
 }
@@ -306,13 +306,13 @@ function LineaRuta({ pl, color, ancho, discontinua, insignia, insigniaClara, tam
   const bw = texto ? Math.max(tam, tam * 0.62 * texto.length + tam * 0.45) : 0
   return (
     <g>
-      <path d={d} fill="none" stroke="#fff" strokeWidth={ancho * 1.7} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={d} fill="none" stroke="#ffffff" strokeWidth={ancho * 1.7} strokeLinecap="round" strokeLinejoin="round" />
       <path d={d} fill="none" stroke={color} strokeWidth={ancho} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={discontinua ? `${ancho * 1.6} ${ancho * 1.2}` : undefined} />
-      <polygon points={`${f1(T[0])},${f1(T[1])} ${pt(0.42)} ${pt(-0.42)}`} fill={color} stroke="#fff" strokeWidth={ancho * 0.35} strokeLinejoin="round" paintOrder="stroke" />
+      <polygon points={`${f1(T[0])},${f1(T[1])} ${pt(0.42)} ${pt(-0.42)}`} fill={color} stroke="#ffffff" strokeWidth={ancho * 0.35} strokeLinejoin="round" paintOrder="stroke" />
       {texto && (
         <g>
-          <rect x={mx - bw / 2} y={my - tam / 2} width={bw} height={tam} rx={tam * 0.22} fill={insigniaClara ? '#fff' : color} stroke={insigniaClara ? color : '#fff'} strokeWidth={tam * (insigniaClara ? 0.11 : 0.1)} />
-          <text x={mx} y={my + tam * 0.33} textAnchor="middle" fontSize={tam * 0.68} fontWeight="800" fill={insigniaClara ? '#000' : '#fff'}>{texto}</text>
+          <rect x={mx - bw / 2} y={my - tam / 2} width={bw} height={tam} rx={tam * 0.22} fill={insigniaClara ? '#ffffff' : color} stroke={insigniaClara ? color : '#ffffff'} strokeWidth={tam * (insigniaClara ? 0.11 : 0.1)} />
+          <text x={mx} y={my + tam * 0.33} textAnchor="middle" fontSize={tam * 0.68} fontWeight="800" fill={insigniaClara ? '#5b6b63' : '#ffffff'}>{texto}</text>
         </g>
       )}
     </g>
@@ -321,7 +321,7 @@ function LineaRuta({ pl, color, ancho, discontinua, insignia, insigniaClara, tam
 
 // Mapa de calor cálido (amarillo claro → naranja → rojo) para t entre 0 y 1
 function calido(t) {
-  const P = [[251, 240, 214], [236, 192, 128], [196, 90, 76]]
+  const P = [[246, 246, 246], [185, 185, 185], [40, 40, 40]]
   const x = Math.min(Math.max(t, 0), 1) * 2, i = Math.min(Math.floor(x), 1), k = x - i
   return `rgb(${P[i].map((v, j) => Math.round(v + (P[i + 1][j] - v) * k)).join(',')})`
 }
@@ -342,9 +342,9 @@ export default function MapView({ mapa, flota, preview, efectos, efectoTaller, r
   // Capas de calor: la zona se tiñe sobre las calles (translúcida); en 'Estado de la flota' solo se marca la seleccionada
   const colorZona = (z) => {
     if (z === 'Sin servicio') return C.sinServicio
-    if (capa === 'Demanda esperada') return '#000000'
+    if (capa === 'Demanda esperada') return '#e07a5f'
     if (capa === 'Viajes perdidos') return calido(perdidosZona[idx(z)] / maxPer)
-    return z === zonaSel ? '#000000' : null
+    return z === zonaSel ? '#33634d' : null
   }
   const alfaZona = (z) => (z === 'Sin servicio' ? 0.85 : capa === 'Demanda esperada' ? 0.06 + 0.42 * (demandaZona[idx(z)] / maxDem) : capa === 'Viajes perdidos' ? 0.78 : 0.07)
 
@@ -374,28 +374,28 @@ export default function MapView({ mapa, flota, preview, efectos, efectoTaller, r
         onClick={interactivo && !taller ? (e) => { e.stopPropagation(); onZona(nombre) } : undefined}
         onKeyDown={interactivo && !taller ? (e) => (e.key === 'Enter' || e.key === ' ') && onZona(nombre) : undefined}
         style={{ cursor: interactivo && !taller ? 'pointer' : 'default', outline: 'none' }}>
-        <rect width={LW} height={h} rx="10" fill="#fff" stroke={sel ? '#000000' : 'none'} strokeWidth="2" style={{ filter: 'drop-shadow(0 2px 6px rgba(0,0,0,.14))' }} />
+        <rect width={LW} height={h} rx="10" fill="#ffffff" stroke={sel ? '#33634d' : 'none'} strokeWidth="2" style={{ filter: 'drop-shadow(0 2px 6px rgba(0,0,0,.14))' }} />
         <text x={taller ? LW - 12 : 12} y="20" fontSize="13" fontWeight="700" textAnchor={taller ? 'end' : 'start'}>{nombre}</text>
         {taller ? (
           <>
             <text x={LW - 12} y="38" fontSize="12.5" fontWeight="600" textAnchor="end">
-              <tspan fill="#048848">● </tspan>{num(f.cargados)} cargados en reserva
+              <tspan fill="#2f9e77">● </tspan>{num(f.cargados)} cargados en reserva
             </text>
-            {tieneVista && <text x={LW - 12} y="56" fontSize="12" fontWeight="600" textAnchor="end" fill="#0A6B6B">cargados {num(f.cargados)} → {num(f.cargados + ef.cargados)}</text>}
+            {tieneVista && <text x={LW - 12} y="56" fontSize="12" fontWeight="600" textAnchor="end" fill="#5b6b63">cargados {num(f.cargados)} → {num(f.cargados + ef.cargados)}</text>}
           </>
         ) : capa === 'Estado de la flota' ? (
           <>
             <text x="12" y="38" fontSize="12.5" fontWeight="600">
-              <tspan fill="#048848">● </tspan>{num(f.cargados)} cargados
-              <tspan dx="12" fill="#FFC043">● </tspan>{num(f.bajos)} bajos
+              <tspan fill="#2f9e77">● </tspan>{num(f.cargados)} cargados
+              <tspan dx="12" fill="#e0a43a">● </tspan>{num(f.bajos)} bajos
             </text>
-            <rect x="12" y="46" width={LW - 24} height="4" rx="2" fill="#FFC043" />
-            <rect x="12" y="46" width={(LW - 24) * pc} height="4" rx="2" fill="#048848" />
+            <rect x="12" y="46" width={LW - 24} height="4" rx="2" fill="#e0a43a" />
+            <rect x="12" y="46" width={(LW - 24) * pc} height="4" rx="2" fill="#2f9e77" />
             {tieneVista && (
               <>
-                <line x1="12" x2={LW - 12} y1="60" y2="60" stroke="#CBCBCB" strokeDasharray="3 3" />
-                <text x="12" y="78" fontSize="12" fontWeight="600" fill="#0A6B6B">cargados {num(f.cargados)} → {num(f.cargados + (ef.cargados || 0))}</text>
-                <text x="12" y="94" fontSize="12" fontWeight="600" fill="#0A6B6B">bajos {num(f.bajos)} → {num(f.bajos + (ef.bajos || 0))}</text>
+                <line x1="12" x2={LW - 12} y1="60" y2="60" stroke="#d3ddd5" strokeDasharray="3 3" />
+                <text x="12" y="78" fontSize="12" fontWeight="600" fill="#5b6b63">cargados {num(f.cargados)} → {num(f.cargados + (ef.cargados || 0))}</text>
+                <text x="12" y="94" fontSize="12" fontWeight="600" fill="#5b6b63">bajos {num(f.bajos)} → {num(f.bajos + (ef.bajos || 0))}</text>
               </>
             )}
           </>
@@ -443,8 +443,8 @@ export default function MapView({ mapa, flota, preview, efectos, efectoTaller, r
       {!mini && <div className="absolute left-4 bottom-4 bg-white rounded-full shadow-float h-9 px-4 flex items-center gap-3 text-[12px]" style={progresoCss ? { opacity: 'clamp(0, calc((var(--p, 0) - 0.45) * 2.5), 1)' } : undefined}>
         <span><span className="text-positive">●</span> Cargados</span>
         <span><span className="text-warning">●</span> Bajos (no alquilables)</span>
-        <span><span className="inline-block w-2.5 h-2.5 rounded-full border-2 border-ink align-middle mr-1" />Zona</span>
-        <span><span className="inline-block w-2.5 h-2.5 rounded-[3px] bg-ink align-middle mr-1" />Taller</span>
+        <span><span className="inline-block w-2.5 h-2.5 rounded-full border-2 border-brand align-middle mr-1" />Zona</span>
+        <span><span className="inline-block w-2.5 h-2.5 rounded-[3px] bg-brand align-middle mr-1" />Taller</span>
       </div>}
     </div>
   )
@@ -456,8 +456,8 @@ export function MiniMapa({ mapa }) {
   if (!P) return null
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-[58px] w-[64px]" aria-hidden="true">
-      {P.caminos.map((c, i) => <path key={i} d={c.d} fill={c.zona === 'Sin servicio' ? '#F1F1F1' : '#AFAFAF'} stroke="#AFAFAF" strokeWidth="2" fillRule="evenodd" />)}
-      <rect x={P.pts.Taller[0] - 22} y={P.pts.Taller[1] - 22} width="44" height="44" fill="#000" />
+      {P.caminos.map((c, i) => <path key={i} d={c.d} fill={c.zona === 'Sin servicio' ? '#eef4ef' : '#bfe3cf'} stroke="#9fb2a6" strokeWidth="2" fillRule="evenodd" />)}
+      <rect x={P.pts.Taller[0] - 22} y={P.pts.Taller[1] - 22} width="44" height="44" fill="#081d16" />
     </svg>
   )
 }
@@ -477,7 +477,7 @@ export function MinimapaPlan({ mapa, ruta, tarea, color, className = '', titulo 
   if (!P) return <div className={`rounded-xl bg-accent-bg ${className}`} />
   let segs = []
   Object.entries(ruta || {}).forEach(([c, ts]) => ts.forEach((t) => segs.push({ t, c, color: color || COLOR_CAMION[c] })))
-  if (tarea) segs.push({ t: tarea, c: null, color: color || '#000000' })
+  if (tarea) segs.push({ t: tarea, c: null, color: color || '#33634d' })
   if (sinFlechas) segs = []
   if (flujos) {
     // CAMBIO: del taller a la zona (repone t[2] cargados). REUBICAR: de origen a destino (t[3] patinetes)
@@ -512,8 +512,8 @@ export function MinimapaPlan({ mapa, ruta, tarea, color, className = '', titulo 
     if (!e) return null
     return (
       <g key={nombre} pointerEvents="none">
-        <text x={e.x} y={e.y} textAnchor={e.anchor} fontSize={24 * z} fontWeight="700" fill={C.texto} stroke="#fff" strokeWidth={5 * z} paintOrder="stroke" strokeLinejoin="round">{nombre}</text>
-        {valores && valores[nombre] != null && <text x={e.x} y={e.y + 26 * z} textAnchor={e.anchor} fontSize={26 * z} fontWeight="800" fill="#000" stroke="#fff" strokeWidth={6 * z} paintOrder="stroke" strokeLinejoin="round">{valores[nombre]}</text>}
+        <text x={e.x} y={e.y} textAnchor={e.anchor} fontSize={24 * z} fontWeight="700" fill={C.texto} stroke="#ffffff" strokeWidth={5 * z} paintOrder="stroke" strokeLinejoin="round">{nombre}</text>
+        {valores && valores[nombre] != null && <text x={e.x} y={e.y + 26 * z} textAnchor={e.anchor} fontSize={26 * z} fontWeight="800" fill="#5b6b63" stroke="#ffffff" strokeWidth={6 * z} paintOrder="stroke" strokeLinejoin="round">{valores[nombre]}</text>}
       </g>
     )
   }

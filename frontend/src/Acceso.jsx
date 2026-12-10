@@ -4,9 +4,10 @@ import { Logo } from './components/ui.jsx'
 import { postLogin, postRegistro } from './api.js'
 
 // Acceso: iniciar sesión o crear usuario. Las cuentas y las sesiones las guarda el backend (SQLite; sesión en cookie HttpOnly).
-// El rol 'admin' entra en /admin y el resto en Seleccionar.
+// Los jefes entran en Inicio; el administrador entra en /admin (no planifica).
 
-const CAMPO = 'h-12 w-full rounded-lg bg-surface px-4 text-[16px] text-ink placeholder:text-muted-2 outline-none focus-visible:ring-2 focus-visible:ring-cta aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-negative'
+// Campo de texto: fondo blanco y borde con contraste 3:1 (se distingue del fondo); al escribir, borde y anillo cian; con error, rojo
+const CAMPO = 'h-12 w-full rounded-lg bg-white border border-campo px-4 text-[16px] text-ink placeholder:text-muted transition-colors hover:border-brand outline-none focus-visible:outline-none focus:border-cta focus:ring-2 focus:ring-cta/30 aria-[invalid=true]:border-negative aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-negative/25'
 
 function Campo({ id, etiqueta, error, children }) {
   return (
@@ -50,7 +51,8 @@ export default function Acceso({ ir }) {
     setFallo(null); setEnviando(true)
     try {
       const u = crear ? await postRegistro(v.nombre.trim(), v.correo.trim(), v.clave) : await postLogin(v.correo.trim(), v.clave)
-      if (u.rol === 'admin') window.location.assign('/admin'); else ir('/opciones')
+      if (u?.rol === 'admin') { window.location.assign('/admin'); return }
+      ir('/inicio')
     } catch (err) {
       setFallo(err.message)
       setEnviando(false)
@@ -62,13 +64,21 @@ export default function Acceso({ ir }) {
 
   return (
     <div className="portada min-h-screen bg-white text-ink lg:relative lg:h-screen lg:overflow-hidden">
-      <aside className={`hidden overflow-hidden bg-ink text-white lg:absolute lg:inset-y-0 lg:left-0 lg:block lg:w-1/2 motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-[cubic-bezier(.16,1,.3,1)] ${crear ? 'lg:translate-x-full' : ''}`}>
+      <aside className={`hidden overflow-hidden bg-brand text-white lg:absolute lg:inset-y-0 lg:left-0 lg:block lg:w-1/2 motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-[cubic-bezier(.16,1,.3,1)] ${crear ? 'lg:translate-x-full' : ''}`}>
         <FondoPortada />
+        {/* Foto del panel (frontend/public/img/acceso.jpg, con el patinete en cian). Si no existe, se ve el fondo negro de siempre. */}
+        <img src="/img/acceso.jpg" alt="" onError={(e) => { e.currentTarget.style.display = 'none' }} className="absolute inset-0 h-full w-full object-cover object-[37%_50%]" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/50" />
         <div className="relative z-10 flex h-full flex-col justify-between p-14">
           <a href="/" onClick={(e) => { e.preventDefault(); ir('/') }} aria-label="NexoPatin, inicio" className="inline-flex w-fit"><Logo className="text-[24px]" /></a>
-          <p className="max-w-[520px] text-[clamp(32px,3.2vw,48px)] font-bold leading-[1.1] tracking-[-0.02em] text-balance">
-            {crear ? 'Bienvenido' : 'Bienvenido de nuevo'}
-          </p>
+          {crear ? (
+            <div className="max-w-[520px]">
+              <p className="text-[clamp(32px,3.2vw,48px)] font-bold leading-[1.1] tracking-[-0.02em] text-balance">Cada noche bien planificada es un día con más viajes.</p>
+              <p className="mt-5 text-[clamp(16px,1.3vw,19px)] leading-[1.5] text-white/80">Con tu cuenta compararás planes antes de enviar los camiones y verás qué pasará con los viajes y el beneficio de los próximos días.</p>
+            </div>
+          ) : (
+            <p className="max-w-[520px] text-[clamp(32px,3.2vw,48px)] font-bold leading-[1.1] tracking-[-0.02em] text-balance">Bienvenido de nuevo</p>
+          )}
         </div>
       </aside>
 

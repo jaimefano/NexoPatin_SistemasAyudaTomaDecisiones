@@ -28,16 +28,18 @@ function escala(valores, noNegativo) {
 }
 const fmt = (v) => String(Math.round(v * 100) / 100).replace('.', ',')
 
-export default function ScatterPlanes({ planes, todos, propios = [], nada, ejes, setEjes, bandeja, previoId, onHover, onAlternar }) {
+export default function ScatterPlanes({ planes, todos, propios = [], nada, ejes, setEjes, bandeja, previoId, onHover, onAlternar, mostrarTodos = false }) {
   const idsBandeja = bandeja.map((p) => (p && p.origen === 'pool' ? p.id : null))
   // Solo se dibujan los planes de la bandeja (del servidor y propios) y el plan bajo el ratón/fila marcada. Las escalas salen de TODOS
   // los planes (y los propios con KPI) para que los ejes no se muevan al marcar o filtrar.
   const puntos = useMemo(() => {
     const ids = new Set([...idsBandeja.filter(Boolean), previoId].filter(Boolean))
-    const delServidor = (todos || planes).filter((p) => ids.has(p.id))
+    const delServidor = mostrarTodos
+      ? [...new Map([...planes, ...(todos || planes).filter((p) => ids.has(p.id))].map((p) => [p.id, p])).values()]   // todos los planes filtrados + los de la bandeja
+      : (todos || planes).filter((p) => ids.has(p.id))
     const delPropio = propios.filter((p) => p.kpis && (bandeja[p.slot]?.origen === 'propio' || p.id === previoId))
     return [...delServidor, ...delPropio].map((p) => ({ x: METRICAS[ejes.x].abs(p.kpis), y: METRICAS[ejes.y].abs(p.kpis), id: p.id, slot: p.slot, p }))
-  }, [todos, planes, propios, ejes, bandeja, previoId])
+  }, [todos, planes, propios, ejes, bandeja, previoId, mostrarTodos])
   const dominio = useMemo(() => {
     const base = [...(todos || planes), ...propios].map((p) => p.kpis).filter(Boolean)
     const rango = (m) => escala([...base.map((k) => METRICAS[m].abs(k)), METRICAS[m].abs(nada)], m !== 'beneficio')   // magnitudes no negativas nunca bajan de 0
@@ -57,33 +59,33 @@ export default function ScatterPlanes({ planes, todos, propios = [], nada, ejes,
     if (i >= 0) {
       return (
         <g {...manejadores}>
-          {activo && <circle cx={cx} cy={cy} r={12} fill="none" stroke="#11A5A5" strokeWidth="2" />}
-          <circle cx={cx} cy={cy} r={8} fill={COLOR_PLAN[LETRAS[i]]} stroke="#fff" strokeWidth="1.5" />
-          <text x={cx} y={cy + 3.5} textAnchor="middle" fontSize="10" fontWeight="700" fill="#fff">{LETRAS[i]}</text>
+          {activo && <circle cx={cx} cy={cy} r={12} fill="none" stroke="#5b6b63" strokeWidth="2" />}
+          <circle cx={cx} cy={cy} r={8} fill={COLOR_PLAN[LETRAS[i]]} stroke="#ffffff" strokeWidth="1.5" />
+          <text x={cx} y={cy + 3.5} textAnchor="middle" fontSize="10" fontWeight="700" fill="#ffffff">{LETRAS[i]}</text>
         </g>
       )
     }
     if (activo) {
       return (
         <g {...manejadores}>
-          <circle cx={cx} cy={cy} r={11} fill="none" stroke="#11A5A5" strokeWidth="2" />
-          <circle cx={cx} cy={cy} r={4.5} fill="#11A5A5" />
-          <text x={cx} y={cy - 16} textAnchor="middle" fontSize="11" fontWeight="700" fill="#0A6B6B">Plan {payload.id}</text>
+          <circle cx={cx} cy={cy} r={11} fill="none" stroke="#5b6b63" strokeWidth="2" />
+          <circle cx={cx} cy={cy} r={4.5} fill="#5b6b63" />
+          <text x={cx} y={cy - 16} textAnchor="middle" fontSize="11" fontWeight="700" fill="#5b6b63">Plan {payload.id}</text>
         </g>
       )
     }
-    return <circle cx={cx} cy={cy} r={3.8} fill="#fff" fillOpacity={0.6} stroke="#9A9A9A" strokeWidth="1.2" {...manejadores} />
+    return <circle cx={cx} cy={cy} r={3.8} fill="#ffffff" fillOpacity={0.6} stroke="#9fb2a6" strokeWidth="1.2" {...manejadores} />
   }
   const formaNada = ({ cx, cy }) => (cx == null ? null : (
     <g>
-      <rect x={cx - 5} y={cy - 5} width="10" height="10" fill="#8C8C8C" />
-      <text x={cx + 9} y={cy + 4} fontSize="11" fill="#6B6B6B">no hacer nada</text>
+      <rect x={cx - 5} y={cy - 5} width="10" height="10" fill="#9fb2a6" />
+      <text x={cx + 9} y={cy + 4} fontSize="11" fill="#5b6b63">no hacer nada</text>
     </g>
   ))
 
   return (
     <Tarjeta className="px-5 py-4 flex flex-col min-h-0 flex-1">
-      <h3 className="text-[17px] font-semibold mb-2">Dónde caen tus planes</h3>
+      <h3 className="text-[17px] font-semibold mb-2">{mostrarTodos ? 'Todos los planes' : 'Dónde caen tus planes'}</h3>
       <div className="flex gap-2 mb-1 flex-wrap">
         <Selector plano etiqueta="X" valor={ejes.x} opciones={opciones} onChange={(v) => setEjes({ ...ejes, x: v })} />
         <Selector plano etiqueta="Y" valor={ejes.y} opciones={opciones} onChange={(v) => setEjes({ ...ejes, y: v })} />
@@ -91,17 +93,17 @@ export default function ScatterPlanes({ planes, todos, propios = [], nada, ejes,
       <div className="flex-1 min-h-[110px]" role="img" aria-label="Gráfico de dispersión de los planes">
         <ResponsiveContainer>
           <ScatterChart margin={{ top: 14, right: 52, bottom: 26, left: 6 }}>
-            <CartesianGrid stroke="#EEEEEE" />
-            <XAxis type="number" dataKey="x" tick={{ fontSize: 11, fill: '#8C8C8C' }} stroke="#AFAFAF" domain={dominio.x.dom} ticks={dominio.x.ticks} interval={0} allowDataOverflow tickFormatter={fmt}
-              label={{ value: etiq(ejes.x) + ' →', position: 'insideBottom', offset: -16, fontSize: 12, fill: '#000' }} />
-            <YAxis type="number" dataKey="y" reversed={invY} tick={{ fontSize: 11, fill: '#8C8C8C' }} stroke="#AFAFAF" width={46} domain={dominio.y.dom} ticks={dominio.y.ticks} interval={0} allowDataOverflow tickFormatter={fmt}
-              label={{ value: etiq(ejes.y), angle: -90, position: 'insideLeft', fontSize: 12, fill: '#000', dx: -2, style: { textAnchor: 'middle' } }} />
+            <CartesianGrid stroke="#eef4ef" />
+            <XAxis type="number" dataKey="x" tick={{ fontSize: 11, fill: '#9fb2a6' }} stroke="#9fb2a6" domain={dominio.x.dom} ticks={dominio.x.ticks} interval={0} allowDataOverflow tickFormatter={fmt}
+              label={{ value: etiq(ejes.x) + ' →', position: 'insideBottom', offset: -16, fontSize: 12, fill: '#5b6b63' }} />
+            <YAxis type="number" dataKey="y" reversed={invY} tick={{ fontSize: 11, fill: '#9fb2a6' }} stroke="#9fb2a6" width={46} domain={dominio.y.dom} ticks={dominio.y.ticks} interval={0} allowDataOverflow tickFormatter={fmt}
+              label={{ value: etiq(ejes.y), angle: -90, position: 'insideLeft', fontSize: 12, fill: '#5b6b63', dx: -2, style: { textAnchor: 'middle' } }} />
             <Scatter data={puntos} isAnimationActive={false} shape={forma} />
             <Scatter data={pNada} isAnimationActive={false} shape={formaNada} />
           </ScatterChart>
         </ResponsiveContainer>
       </div>
-      <div className="text-[12.5px] text-muted text-center h-[36px] leading-[18px] overflow-hidden">{puntos.length === 0 ? 'Marca planes en la bandeja o pasa el ratón por una fila para ver dónde caen.' : ''}</div>
+      <div className="text-[12.5px] text-muted text-center h-[36px] leading-[18px] overflow-hidden">{mostrarTodos ? 'Pulsa un punto para añadir el plan a la bandeja.' : puntos.length === 0 ? 'Marca planes en la bandeja o pasa el ratón por una fila para ver dónde caen.' : ''}</div>
     </Tarjeta>
   )
 }

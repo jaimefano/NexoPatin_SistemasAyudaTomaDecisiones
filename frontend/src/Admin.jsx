@@ -38,7 +38,7 @@ export default function Admin() {
       setE({ ...e, ...r }); setMsg({ ok: true, t: 'Estado de la flota guardado para esta noche.' })
     } catch (err) { setMsg({ ok: false, t: err.message }) }
   }
-  const campo = 'bg-surface rounded-[10px] h-11 px-3 w-28 outline-none text-right'
+  const campo = 'bg-white border border-campo hover:border-ink focus:border-cta focus:ring-2 focus:ring-cta/25 rounded-[10px] h-11 px-3 w-28 outline-none text-right'
   return marco(
     <>
       <h1 className="text-[34px] font-bold mb-2">Estado de la flota</h1>
@@ -66,7 +66,6 @@ export default function Admin() {
       <div className="flex items-center gap-4">
         <Boton variante="primario" onClick={guardar}>Guardar estado de hoy</Boton>
         {msg && <span role="status" className={msg.ok ? 'text-positive' : 'text-negative'}>{msg.t}</span>}
-        <a href="/opciones" className="ml-auto underline text-[14px]">Ir a la planificación</a>
       </div>
     </>
   )

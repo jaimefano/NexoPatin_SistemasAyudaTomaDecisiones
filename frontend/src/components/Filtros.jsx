@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { IconBuscar, IconCerrar } from './ui.jsx'
+import { IconBuscar, IconCerrar, IconFiltro } from './ui.jsx'
 import { METRICAS, num, cargadosFinales } from '../utils.js'
 
 const NOMBRE = { beneficio: 'Beneficio 3 d.', perdidos: 'Viajes perdidos', demanda: 'Demanda atendida', coste: 'Coste', bajos: 'Bajos sin cambiar', reserva: 'Reserva' }
@@ -19,7 +19,7 @@ function textoRango(m, [lo, hi]) {
 }
 
 // Popover con el histograma de los planes y un selector de rango doble
-function PopoverRango({ m, planes, rango, onAplicar, onBorrar }) {
+function PopoverRango({ m, planes, rango, onAplicar, onBorrar, inline }) {
   const d = METRICAS[m].d, paso = d ? 1 / 10 ** d : 1
   const valores = useMemo(() => planes.map((p) => valorPlan(m, p)), [planes, m])
   const min = useMemo(() => Math.floor(Math.min(...valores) / paso) * paso, [valores, paso])
@@ -37,15 +37,15 @@ function PopoverRango({ m, planes, rango, onAplicar, onBorrar }) {
   const sinLimite = lo <= min && hi >= max
   const cabecera = sinLimite ? 'sin límites' : lo <= min ? `hasta ${num(hi, d)}${u}` : hi >= max ? `desde ${num(lo, d)}${u}` : `${num(lo, d)} – ${num(hi, d)}${u}`
   return (
-    <div className="absolute left-0 top-[46px] z-50 w-[300px] bg-white rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,.18)] border border-border p-4" role="dialog" aria-label={`Filtro: ${TITULO[m]}`}>
+    <div className={inline ? 'w-full bg-white rounded-2xl border border-border p-5' : 'absolute left-0 top-[46px] z-50 w-[300px] bg-white rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,.18)] border border-border p-4'} role="dialog" aria-label={`Filtro: ${TITULO[m]}`}>
       <div className="flex items-baseline justify-between mb-2">
-        <b className="text-[14px]">{TITULO[m]}</b><span className="text-accent font-bold text-[13px]">{cabecera}</span>
+        <b className="text-[14px]">{TITULO[m]}</b><span className="text-ink font-bold text-[13px]">{cabecera}</span>
       </div>
       <div className="flex items-end gap-[2px] h-[54px]" aria-hidden="true">
         {bins.map((c, i) => {
           const centro = min + ((i + 0.5) / BINS) * (max - min)
           const act = centro >= lo && centro <= hi
-          return <div key={i} className="flex-1 rounded-t-[2px]" style={{ height: Math.max(c ? 3 : 1, (c / tope) * 54), background: act ? '#000000' : '#DADADA' }} />
+          return <div key={i} className="flex-1 rounded-t-[2px]" style={{ height: Math.max(c ? 3 : 1, (c / tope) * 54), background: act ? '#5b6b63' : '#d3ddd5' }} />
         })}
       </div>
       <div className="rango2 mt-1">
@@ -66,7 +66,7 @@ function PopoverRango({ m, planes, rango, onAplicar, onBorrar }) {
 
 const textoZona = ([lo, hi]) => (lo == null ? `≤ ${hi}` : hi == null ? `≥ ${lo}` : `${lo} – ${hi}`)
 // Deslizador del mínimo de patinetes cargados que debe dejar el plan en UNA zona al acabar la noche
-function PopoverZona({ zona, planes, estado, valor, className, onAplicar, onBorrar }) {
+function PopoverZona({ zona, planes, estado, valor, className, onAplicar, onBorrar, inline }) {
   const i = estado.zonas.indexOf(zona)
   const porPlan = useMemo(() => planes.map((p) => cargadosFinales(estado.cargados, p.ruta)[zona]), [planes, estado, zona])
   const lo = Math.min(...porPlan), hi = Math.max(...porPlan)
@@ -81,15 +81,15 @@ function PopoverZona({ zona, planes, estado, valor, className, onAplicar, onBorr
   }, [porPlan, lo, hi])
   const tope = Math.max(...bins, 1)
   return (
-    <div className={`absolute z-50 w-[300px] bg-white rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,.18)] border border-border p-4 ${className}`} role="dialog" aria-label={`Filtro: cargados en ${zona}`}>
+    <div className={inline ? 'w-full bg-white rounded-2xl border border-border p-5' : `absolute z-50 w-[300px] bg-white rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,.18)] border border-border p-4 ${className}`} role="dialog" aria-label={`Filtro: cargados en ${zona}`}>
       <div className="flex items-baseline justify-between mb-1">
-        <b className="text-[14px]">Cargados en {zona}</b><span className="text-accent font-bold text-[13px]">{!activo ? 'sin límites' : a <= lo ? `hasta ${b}` : b >= hi ? `desde ${a}` : `${a} – ${b}`}</span>
+        <b className="text-[14px]">Cargados en {zona}</b><span className="text-ink font-bold text-[13px]">{!activo ? 'sin límites' : a <= lo ? `hasta ${b}` : b >= hi ? `desde ${a}` : `${a} – ${b}`}</span>
       </div>
       <p className="text-[12px] text-muted mb-2">Ahora hay {estado.cargados[zona]} · demanda de mañana ≈ {num(estado.demanda_zona?.[i] ?? 0)} viajes</p>
       <div className="flex items-end gap-[2px] h-[54px]" aria-hidden="true">
         {bins.map((c, k) => {
           const centro = lo + ((k + 0.5) / BINS) * (hi - lo)
-          return <div key={k} className="flex-1 rounded-t-[2px]" style={{ height: Math.max(c ? 3 : 1, (c / tope) * 54), background: centro >= a && centro <= b ? '#000000' : '#DADADA' }} />
+          return <div key={k} className="flex-1 rounded-t-[2px]" style={{ height: Math.max(c ? 3 : 1, (c / tope) * 54), background: centro >= a && centro <= b ? '#5b6b63' : '#d3ddd5' }} />
         })}
       </div>
       <div className="rango2 mt-1">
@@ -108,9 +108,9 @@ function PopoverZona({ zona, planes, estado, valor, className, onAplicar, onBorr
   )
 }
 
-function PopoverTareas({ valor, onCambio, onCerrar }) {
+function PopoverTareas({ valor, onCambio, onCerrar, inline }) {
   return (
-    <div className="absolute left-0 top-[46px] z-50 w-[260px] bg-white rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,.18)] border border-border p-4" role="dialog" aria-label="Filtro: número de tareas">
+    <div className={inline ? 'w-full bg-white rounded-2xl border border-border p-5' : 'absolute left-0 top-[46px] z-50 w-[260px] bg-white rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,.18)] border border-border p-4'} role="dialog" aria-label="Filtro: número de tareas">
       <b className="text-[14px]">Número de tareas</b>
       <div className="flex gap-2 flex-wrap my-3">
         {[1, 2, 3, 4, 5, 6].map((n) => {
@@ -145,7 +145,7 @@ export default function Filtros({ planes, filtros, setFiltros, resumen, deshabil
 
   return (
     <div ref={raiz} role="search" aria-label="Filtros de planes" className={`flex items-center gap-2.5 mb-3 flex-wrap ${inerte}`}>
-      <label className="flex items-center gap-2 bg-surface rounded-full h-10 px-4 w-[190px] text-[13px]">
+      <label className="flex items-center gap-2 bg-white border border-campo hover:border-ink focus-within:border-cta focus-within:ring-2 focus-within:ring-cta/25 rounded-full h-10 px-4 w-[190px] text-[13px]">
         <IconBuscar size={16} className="text-muted" />
         <input className="bg-transparent outline-none flex-1 min-w-0" placeholder="Buscar plan..." value={filtros.q} onChange={(e) => setFiltros({ q: e.target.value })} aria-label="Buscar plan" />
       </label>
@@ -189,7 +189,7 @@ export default function Filtros({ planes, filtros, setFiltros, resumen, deshabil
                   {estado.zonas.map((z) => (
                     <button key={z} role="menuitem" onClick={() => setAbierto('zn:' + z)}
                       className={`flex w-full items-center justify-between text-left px-4 py-2 text-[13.5px] hover:bg-surface ${abierto === 'zn:' + z ? 'bg-surface font-semibold' : ''}`}>
-                      <span>{z}</span>{mz[z] != null ? <span className="text-accent text-[12px] font-semibold">{textoZona(mz[z])}</span> : <span className="text-muted">›</span>}
+                      <span>{z}</span>{mz[z] != null ? <span className="text-ink text-[12px] font-semibold">{textoZona(mz[z])}</span> : <span className="text-muted">›</span>}
                     </button>
                   ))}
                 </div>
@@ -213,6 +213,106 @@ export default function Filtros({ planes, filtros, setFiltros, resumen, deshabil
       </div>
       <span className="ml-auto text-[13px] text-muted" aria-live="polite">{resumen}</span>
       {accion}
+    </div>
+  )
+}
+
+
+// ------------------------------------------------------------------------------------------------------------------
+// Filtros en tres vistas (Indicadores · Tareas y zonas · Límites): una barra ligera y un panel lateral con los controles.
+export function FiltrosBarra({ filtros, setFiltros, resumen, onAbrir, acciones }) {
+  const mz = filtros.minZona || {}
+  const nAct = Object.keys(filtros.rangos).length + (filtros.tareas.length ? 1 : 0) + Object.keys(mz).length
+  const quitarRango = (m) => { const r = { ...filtros.rangos }; delete r[m]; setFiltros({ rangos: r }) }
+  const quitarZona = (z) => { const o = { ...mz }; delete o[z]; setFiltros({ minZona: o }) }
+  const chip = (clave, texto, vista, quitar, etiquetaQuitar) => (
+    <span key={clave} className="inline-flex items-center gap-1.5 rounded-full bg-accent-bg h-10 pl-4 pr-2 text-[13px] font-medium whitespace-nowrap">
+      <button onClick={() => onAbrir(vista)} className="font-semibold">{texto}</button>
+      <button onClick={quitar} aria-label={etiquetaQuitar} className="w-6 h-6 rounded-full inline-flex items-center justify-center hover:bg-white/70"><IconCerrar size={13} strokeWidth={2.6} /></button>
+    </span>
+  )
+  return (
+    <div role="search" aria-label="Filtros de planes" className="flex items-center gap-2.5 mb-4 flex-wrap">
+      <label className="flex items-center gap-2 bg-white border border-campo hover:border-ink focus-within:border-cta focus-within:ring-2 focus-within:ring-cta/25 rounded-full h-11 px-4 w-[220px] text-[13px]">
+        <IconBuscar size={16} className="text-muted" />
+        <input className="bg-transparent outline-none flex-1 min-w-0" placeholder="Buscar plan..." value={filtros.q} onChange={(e) => setFiltros({ q: e.target.value })} aria-label="Buscar plan" />
+      </label>
+      <button onClick={() => onAbrir('indicadores')} aria-haspopup="dialog" className="inline-flex items-center gap-2 rounded-full h-11 px-5 text-[14px] font-semibold bg-brand text-white hover:bg-cta-hover">
+        <IconFiltro size={16} /> Filtros{nAct ? ` · ${nAct}` : ''}
+      </button>
+      {Object.keys(filtros.rangos).map((m) => chip('m' + m, textoRango(m, filtros.rangos[m]), 'indicadores', () => quitarRango(m), `Quitar filtro ${NOMBRE[m]}`))}
+      {filtros.tareas.length > 0 && chip('t', `Tareas: ${filtros.tareas.join(', ')}`, 'tareas', () => setFiltros({ tareas: [] }), 'Quitar filtro de tareas')}
+      {Object.keys(mz).map((z) => chip('z' + z, `${z}: ${textoZona(mz[z])} cargados`, 'tareas', () => quitarZona(z), `Quitar filtro de cargados en ${z}`))}
+      {acciones && <div className="ml-auto">{acciones}</div>}
+      <span className={`${acciones ? 'ml-3' : 'ml-auto'} text-[13px] text-muted`} aria-live="polite">{resumen}</span>
+    </div>
+  )
+}
+
+export function PanelFiltros({ vista, setVista, onCerrar, planes, filtros, setFiltros, estado, limites, ir, nResultados }) {
+  useEffect(() => {
+    if (!vista) return
+    const t = (e) => e.key === 'Escape' && onCerrar()
+    window.addEventListener('keydown', t)
+    return () => window.removeEventListener('keydown', t)
+  }, [vista, onCerrar])
+  if (!vista) return null
+  const mz = filtros.minZona || {}
+  const poner = (m, r) => { const rangos = { ...filtros.rangos }; if (!r || (r[0] == null && r[1] == null)) delete rangos[m]; else rangos[m] = r; setFiltros({ rangos }) }
+  const ponerZona = (z, v) => { const o = { ...mz }; if (v == null) delete o[z]; else o[z] = v; setFiltros({ minZona: o }) }
+  const lim = limites || {}
+  const MENU = [['indicadores', 'Indicadores', 'Rango de cada indicador'], ['tareas', 'Tareas y zonas', 'Número de tareas y cargados por zona'], ['limites', 'Límites', 'Coste, demanda y reserva']]
+  const filaLim = [['Coste máximo de camiones', lim.coste_max != null ? `${num(lim.coste_max)} USD` : 'Sin límite'], ['Demanda atendida mínima', lim.demanda_min != null ? `${num(lim.demanda_min * 100, 1)} %` : 'Sin límite'], ['Reserva mínima en el taller', lim.reserva_min != null ? `${num(lim.reserva_min)} cargados` : 'Sin límite']]
+  return (
+    <div className="fixed inset-0 z-[60] bg-black/40" onMouseDown={(e) => e.target === e.currentTarget && onCerrar()}>
+      <div role="dialog" aria-modal="true" aria-label="Filtros" className="absolute inset-y-0 right-0 flex w-[960px] max-w-full flex-col bg-white shadow-[0_0_60px_rgba(0,0,0,.25)]">
+        <header className="flex items-center justify-between border-b border-border px-8 py-6">
+          <h2 className="text-[28px] font-bold tracking-[-0.01em]">Filtros</h2>
+          <button onClick={onCerrar} aria-label="Cerrar filtros" className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface-2"><IconCerrar size={22} /></button>
+        </header>
+        <div className="grid min-h-0 flex-1 grid-cols-[250px_1fr]">
+          <nav aria-label="Tipos de filtro" className="border-r border-border p-5">
+            {MENU.map(([id, t, d]) => (
+              <button key={id} onClick={() => setVista(id)} aria-current={vista === id ? 'true' : undefined} className={`mb-2 block w-full rounded-2xl px-4 py-3.5 text-left ${vista === id ? 'bg-brand text-white' : 'hover:bg-surface-2'}`}>
+                <b className="block text-[15px]">{t}</b><span className={`text-[12.5px] ${vista === id ? 'text-white/70' : 'text-muted'}`}>{d}</span>
+              </button>
+            ))}
+          </nav>
+          <div className="overflow-auto p-8">
+            {vista === 'indicadores' && (
+              <div className="grid grid-cols-2 gap-5">
+                {METRICAS_FILTRO.map((m) => <PopoverRango key={m + (filtros.rangos[m] ? '1' : '0')} inline m={m} planes={planes} rango={filtros.rangos[m]} onAplicar={(r) => poner(m, r)} onBorrar={() => poner(m, null)} />)}
+              </div>
+            )}
+            {vista === 'tareas' && (
+              <div className="grid gap-6">
+                <PopoverTareas inline valor={filtros.tareas} onCambio={(v) => setFiltros({ tareas: v })} onCerrar={() => {}} />
+                {estado?.cargados && (
+                  <div>
+                    <h3 className="mb-3 text-[17px] font-semibold">Patinetes cargados al acabar la noche, por zona</h3>
+                    <div className="grid grid-cols-2 gap-5">
+                      {estado.zonas.map((z) => <PopoverZona key={z + (mz[z] ? '1' : '0')} inline zona={z} planes={planes} estado={estado} valor={mz[z]} onAplicar={(v) => ponerZona(z, v)} onBorrar={() => ponerZona(z, null)} />)}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+            {vista === 'limites' && (
+              <div className="max-w-[560px]">
+                <p className="text-[15px] leading-relaxed text-muted">Los límites dejan fuera de la lista los planes que los incumplen. Al cambiarlos, la lista se regenera.</p>
+                <dl className="mt-6 border-t border-border">
+                  {filaLim.map(([k, v]) => <div key={k} className="flex items-baseline justify-between gap-4 border-b border-border py-5"><dt className="text-[15px] text-muted">{k}</dt><dd className="text-[17px] font-semibold">{v}</dd></div>)}
+                </dl>
+                <button onClick={() => { onCerrar(); ir('/limites') }} className="mt-6 inline-flex h-12 items-center rounded-full border border-border-strong px-6 font-medium hover:bg-surface">Cambiar límites</button>
+              </div>
+            )}
+          </div>
+        </div>
+        <footer className="flex items-center justify-between border-t border-border px-8 py-5">
+          <button onClick={() => setFiltros({ rangos: {}, tareas: [], minZona: {}, q: '' })} className="h-12 rounded-full px-5 font-medium underline-offset-4 hover:underline">Borrar todos los filtros</button>
+          <button onClick={onCerrar} className="inline-flex h-12 items-center rounded-full bg-brand px-8 font-semibold text-white hover:bg-cta-hover">Ver {num(nResultados)} {nResultados === 1 ? 'plan' : 'planes'}</button>
+        </footer>
+      </div>
     </div>
   )
 }

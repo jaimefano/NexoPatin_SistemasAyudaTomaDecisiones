@@ -35,7 +35,7 @@ export function PlanCamiones({ base, ruta, preview }) {
               </div>
               <Barra c={c} usados={usadosDe(base, c)} extra={extra} />
               {ts.map((t, i) => <div key={i} className="text-[12px] text-muted mt-1">{i + 1}. {textoTarea(t)}{t[0] === 'CAMBIO' ? ` (${t[2]}/${t[3]})` : ''}</div>)}
-              {extra > 0 && <div className="text-[12px] text-cta-ink font-medium mt-1">+ vista previa: {num(extra)} min</div>}
+              {extra > 0 && <div className="text-[12px] text-ink font-medium mt-1">+ vista previa: {num(extra)} min</div>}
             </div>
           )
         })}
@@ -60,7 +60,7 @@ export function FilaCamiones({ base, ruta, preview }) {
             </div>
             <div className="text-[12.5px] text-muted my-1.5 min-h-[18px]">
               {ts.length ? ts.map(textoTarea).join(' · ') : 'sin tareas'}
-              {extra > 0 && <div className="text-cta-ink font-medium">+ vista previa: {preview.tarea[0] === 'CAMBIO' ? `${textoTarea(preview.tarea)} (${preview.tarea[2]} / ${preview.tarea[3]})` : textoTarea(preview.tarea)} (−{num(extra)} min)</div>}
+              {extra > 0 && <div className="text-ink font-medium">+ vista previa: {preview.tarea[0] === 'CAMBIO' ? `${textoTarea(preview.tarea)} (${preview.tarea[2]} / ${preview.tarea[3]})` : textoTarea(preview.tarea)} (−{num(extra)} min)</div>}
             </div>
             <Barra c={c} usados={usadosDe(base, c)} extra={extra} />
           </Tarjeta>

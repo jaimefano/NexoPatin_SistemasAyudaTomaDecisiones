@@ -7,39 +7,52 @@
 @theme {
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-logo: "Space Grotesk Variable", system-ui, sans-serif;
-  --color-ink: #000000;
+  /* Paleta "Forest": #081D16 (principal oscuro) · #33634D (acción) · #52B788 (foco, el 10 %) · #D8F3DC (fondos suaves) */
+  --color-ink: #081d16;
+  --color-brand: #081d16;
+  --color-sobre-foco: #081d16;
   --color-canvas: #ffffff;
-  --color-surface: #f6f6f6;
-  --color-surface-2: #eeeeee;
-  --color-border: #e2e2e2;
-  --color-border-strong: #cbcbcb;
-  --color-muted: #6b6b6b;
-  --color-muted-2: #afafaf;
-  --color-accent: #000000;
-  --color-cta: #11a5a5;
-  --color-cta-hover: #0e8c8c;
-  --color-cta-ink: #0a6b6b;
-  --color-accent-bg: #e6e6e6;
-  --color-accent-ink: #000000;
-  --color-positive: #048848;
-  --color-warning: #ffc043;
-  --color-warning-ink: #996f00;
-  --color-negative: #e11900;
+  --color-surface: #f1f7f3;
+  --color-surface-2: #e6efe8;
+  --color-border: #c8d5cc;
+  --color-border-strong: #9fb2a6;
+  /* Borde de los campos donde se escribe: contraste 3,5:1 sobre blanco (mínimo 3:1 para distinguirlos) */
+  --color-campo: #7d8c84;
+  --color-muted: #5b6b63;
+  --color-muted-2: #a6b5ac;
+  --color-accent: #33634d;
+  --color-cta: #33634d;
+  --color-cta-hover: #081d16;
+  --color-cta-ink: #33634d;
+  --color-accent-bg: #d8f3dc;
+  --color-accent-ink: #33634d;
+  --color-positive: #2f7a55;
+  --color-coral: #e07a5f;
+  --color-coral-bg: #fbe9e3;
+  --color-warning: #e0a43a;
+  --color-warning-ink: #8a5a12;
+  --color-negative: #b5452b;
+  --color-cargado: #2f9e77;
+  --color-bajo: #e0a43a;
+  --color-foco: #52b788;
+  --color-foco-ink: #33634d;
+  --color-foco-bg: #d8f3dc;
   --color-truck-1: #e8590c;
-  --color-truck-2: #000000;
-  --color-truck-3: #11a5a5;
+  --color-truck-2: #081d16;
+  --color-truck-3: #2f9e77;
   --color-truck-4: #7356bf;
 }
 
-html, body { background: #fff; color: #000; font-size: 14px; font-family: var(--font-sans); }
+html, body { background: #f7f6f1; color: #081d16; font-size: 14px; font-family: var(--font-sans); }
 body { font-variant-numeric: tabular-nums; }
 button { cursor: pointer; }
+::placeholder { color: var(--color-muted); opacity: 1; }
 button:disabled { cursor: not-allowed; }
 :focus-visible { outline: 2px solid var(--color-cta); outline-offset: 2px; }
 
 input[type=range] { -webkit-appearance: none; appearance: none; height: 4px; border-radius: 9999px; background: var(--color-border); width: 100%; }
-input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 9999px; background: #fff; border: 2px solid #000; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
-input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 9999px; background: #fff; border: 2px solid #000; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 9999px; background: #fff; border: 2px solid #081d16; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 9999px; background: #fff; border: 2px solid #081d16; }
 
 .shadow-float { box-shadow: 0 2px 8px rgba(0,0,0,.12); }
 .striped { background-image: repeating-linear-gradient(45deg, var(--color-cta) 0 4px, #fff 4px 8px); }
@@ -49,6 +62,20 @@ html, body, main, main * { overflow-anchor: none; }
 /* Escala de la aplicación (no de la portada ni del acceso): todo un 25 % más pequeño para que quepa en pantallas de 1080 px */
 :root { --escala: .75; }
 .app-escala { zoom: var(--escala); }
+
+/* Lienzo de la aplicación: blanco cálido con una luz suave arriba (verde a la izquierda, cálida a la derecha) */
+.app-escala {
+  background:
+    radial-gradient(1100px 460px at 6% -6%, rgb(82 183 136 / .32), transparent 64%),
+    radial-gradient(1000px 420px at 94% -8%, rgb(244 190 130 / .34), transparent 62%),
+    #f7f6f1;
+}
+/* Panel: blanco que flota sobre el lienzo (borde casi invisible y sombra amplia y suave) */
+.panel {
+  background: #fff;
+  border: 1px solid rgb(8 29 22 / .08);
+  box-shadow: 0 1px 2px rgb(8 29 22 / .04), 0 12px 32px -14px rgb(8 29 22 / .16);
+}
 
 /* Portada */
 html { scroll-behavior: smooth; scroll-padding-top: 72px; }
@@ -67,6 +94,16 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .rango2 .pista { position: absolute; left: 0; right: 0; top: 10px; height: 2px; background: var(--color-border-strong); border-radius: 9999px; }
 
 /* Deslizador del presupuesto (Comparar > Coste-beneficio): pista gruesa con tramo relleno y tirador azul grande */
-input[type=range].rango-pres { height: 5px; background: linear-gradient(to right, #11A5A5 var(--p, 0%), #D4D4D4 var(--p, 0%)); }
-input[type=range].rango-pres::-webkit-slider-thumb { width: 26px; height: 26px; background: #11A5A5; border: 3px solid #fff; box-shadow: 0 0 0 1.5px #11A5A5, 0 2px 8px rgba(0,0,0,.25); cursor: grab; }
-input[type=range].rango-pres::-moz-range-thumb { width: 22px; height: 22px; background: #11A5A5; border: 3px solid #fff; box-shadow: 0 0 0 1.5px #11A5A5; cursor: grab; }
+input[type=range].rango-pres { height: 5px; background: linear-gradient(to right, #33634d var(--p, 0%), #dce6df var(--p, 0%)); }
+input[type=range].rango-pres::-webkit-slider-thumb { width: 26px; height: 26px; background: #33634d; border: 3px solid #fff; box-shadow: 0 0 0 1.5px #33634d, 0 2px 8px rgba(0,0,0,.25); cursor: grab; }
+input[type=range].rango-pres::-moz-range-thumb { width: 22px; height: 22px; background: #33634d; border: 3px solid #fff; box-shadow: 0 0 0 1.5px #33634d; cursor: grab; }
+
+/* Efectos de la portada */
+@keyframes marquesina { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes pulso { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .animate-\[marquesina_50s_linear_infinite\], .animate-\[pulso_2\.8s_ease-in-out_infinite\] { animation: none !important; } }
+
+@keyframes flujo { to { stroke-dashoffset: -400; } }
+@media (prefers-reduced-motion: reduce) { .animate-\[flujo_14s_linear_infinite\], .animate-\[flujo_20s_linear_infinite\] { animation: none !important; } }
+
+@layer base { h1 { color: var(--color-ink); } }

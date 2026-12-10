@@ -3,7 +3,7 @@ import {
   ResponsiveContainer, LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, ReferenceLine, Tooltip,
   RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ScatterChart, Scatter, ZAxis, LabelList, ReferenceArea, Cell,
 } from 'recharts'
-import { Tarjeta, Insignia, IconAviso, IconFlecha, IconCerrar, Camion } from './components/ui.jsx'
+import { Tarjeta, Insignia, IconAviso, IconCerrar, Camion } from './components/ui.jsx'
 import { MinimapaPlan } from './components/MapView.jsx'
 import { ZONAS, TEXTO_PLAN, claseVar, nombrePlan, num, sgn, resumenTarea, textoTareaCorto, tareasDe } from './utils.js'
 
@@ -32,8 +32,8 @@ export function Segmentado({ valor, onChange, opciones, className = '' }) {
 }
 
 const mezcla = (a, b, t) => '#' + [0, 2, 4].map((i) => Math.round(parseInt(a.slice(1 + i, 3 + i), 16) * (1 - t) + parseInt(b.slice(1 + i, 3 + i), 16) * t).toString(16).padStart(2, '0')).join('')
-const colorCalor = (v, max) => mezcla('#FDE7D9', '#B2182B', max > 0 ? Math.min(1, v / max) : 0)
-const colorDif = (d, max) => (d <= 0 ? mezcla('#F1F1F1', '#2E9E5B', max > 0 ? Math.min(1, -d / max) : 0) : mezcla('#F1F1F1', '#C0392B', max > 0 ? Math.min(1, d / max) : 0))
+const colorCalor = (v, max) => mezcla('#fdf3ea', '#c8553a', max > 0 ? Math.min(1, v / max) : 0)
+const colorDif = (d, max) => (d <= 0 ? mezcla('#eef4ef', '#2f9e77', max > 0 ? Math.min(1, -d / max) : 0) : mezcla('#eef4ef', '#e07a5f', max > 0 ? Math.min(1, d / max) : 0))
 
 const Pie = ({ children }) => <p className="text-[12.5px] text-muted mt-3">{children}</p>
 
@@ -69,7 +69,7 @@ function VistaMapas({ R, huecos, mapa, formato, modo }) {
   const mapaDe = (h, k, clase) => {
     const { relleno, valores } = datosMapa(h, k)
     return <MinimapaPlan mapa={mapa} ruta={h.p.ruta} color={h.color} detalle relleno={relleno} valores={valores}
-      flujos={formato === 'flujos'} sinFlechas={formato === 'calor' || formato === 'dif'} className={clase} titulo={`Mapa del plan ${h.letra}`} />
+      sinFlechas className={clase} titulo={`Mapa del plan ${h.letra}`} />
   }
   // Ampliado (como en Opciones): la columna del plan elegido se ensancha con una transición y empuja a las otras.
   // El mapa es un SVG (vectorial) y pasa al modo detalle, así que mantiene la nitidez a cualquier tamaño.
@@ -95,10 +95,8 @@ function VistaMapas({ R, huecos, mapa, formato, modo }) {
           )
         })}
       </div>
-      {formato === 'calor' && <><Leyenda ini="Pocos viajes perdidos" fin="Muchos" grad="linear-gradient(90deg,#FDE7D9,#B2182B)" texto="Misma escala de color en los tres mapas." /><Pie>Número en cada zona: viajes perdidos en 3 días. Sin hacer nada: {ZONAS.map((z, i) => `${corta(z)} ${num(zonas(R.nada)[i])}`).join(' · ')}.</Pie></>}
-      {formato === 'dif' && <><Leyenda ini="Mejora (menos perdidos)" fin="Empeora (más perdidos)" grad="linear-gradient(90deg,#2E9E5B,#F1F1F1,#C0392B)" texto="Cada zona frente a no hacer nada." /><Pie>Verde: el plan pierde menos viajes que no hacer nada; rojo: pierde más.</Pie></>}
-      {formato === 'flujos' && <Pie>Cada flecha agrupa los patinetes movidos de un origen a un destino; el grosor y el número indican cuántos. Los cambios parten del taller.</Pie>}
-      {formato === 'lado' && <Pie>Cada flecha es una tarea del plan: reubicar entre zonas o cambio de baterías desde el taller (cuadrado negro).</Pie>}
+      {formato === 'calor' && <><Leyenda ini="Pocos viajes perdidos" fin="Muchos" grad="linear-gradient(90deg,#fdf3ea,#c8553a)" texto="Misma escala de color en los tres mapas." /><Pie>Número en cada zona: viajes perdidos en 3 días. Sin hacer nada: {ZONAS.map((z, i) => `${corta(z)} ${num(zonas(R.nada)[i])}`).join(' · ')}.</Pie></>}
+      {formato === 'dif' && <><Leyenda ini="Mejora (menos perdidos)" fin="Empeora (más perdidos)" grad="linear-gradient(90deg,#2f9e77,#eef4ef,#e07a5f)" texto="Cada zona frente a no hacer nada." /><Pie>Negro: el plan pierde menos viajes que no hacer nada; gris: pierde más.</Pie></>}
     </div>
   )
 }
@@ -142,7 +140,7 @@ function Indicadores({ R, huecos, modo }) {
           })}
         </tbody>
       </table>
-      <Pie>{modo === 'peor' ? 'Peor escenario: el de demanda más desfavorable de los tres.' : 'Valor esperado: media de los tres escenarios de demanda.'} Verde: mejora respecto a no hacer nada; rojo: empeora.</Pie>
+      <Pie>{modo === 'peor' ? 'Peor escenario: el de demanda más desfavorable de los tres.' : 'Valor esperado: media de los tres escenarios de demanda.'} Negro: mejora respecto a no hacer nada; gris: empeora.</Pie>
     </Tarjeta>
   )
 }
@@ -162,7 +160,7 @@ function Limites({ R, huecos, limites }) {
         return (
           <Tarjeta key={h.i} className="px-5 py-4">
             <div className="flex items-center gap-2.5 mb-3"><Insignia letra={h.letra} size={26} /><h3 className="text-[17px] font-bold">{nombrePlan(h.p, h.i)}</h3></div>
-            <div className={`rounded-xl px-3.5 py-2.5 mb-3 text-[14px] font-semibold ${av.length ? 'bg-[#FFF3D6] text-warning-ink' : 'bg-surface text-positive'}`}>
+            <div className={`rounded-xl px-3.5 py-2.5 mb-3 text-[14px] font-semibold ${av.length ? 'bg-coral-bg text-warning-ink' : 'bg-surface text-positive'}`}>
               {av.length ? <span className="inline-flex items-start gap-1.5"><IconAviso size={16} className="mt-0.5 shrink-0" />Incumple: {av.join(' · ')}</span> : '✓ Cumple todos los límites'}
             </div>
             <dl className="text-[14px]">
@@ -232,7 +230,7 @@ function PopoverPeso({ nombre, valor, suma, className, onAplicar, onBorrar }) {
   return (
     <div className={`absolute z-50 w-[290px] bg-white rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,.18)] border border-border p-4 text-left ${className}`} role="dialog" aria-label={`Peso de ${nombre}`}>
       <div className="flex items-baseline justify-between mb-1">
-        <b className="text-[14px]">Peso: {nombre}</b><span className="text-accent font-bold text-[13px]">{v === PESO_BASE ? 'normal' : v === 0 ? 'no cuenta' : `${v} de 10`}</span>
+        <b className="text-[14px]">Peso: {nombre}</b><span className="text-ink font-bold text-[13px]">{v === PESO_BASE ? 'normal' : v === 0 ? 'no cuenta' : `${v} de 10`}</span>
       </div>
       <p className="text-[12px] text-muted mb-3">Aporta el {parte} % de la nota con este peso.</p>
       <div className="rango2">
@@ -286,7 +284,7 @@ function PanelRadar({ R, huecos: hs, modo }) {
               <div className="absolute left-0 top-[46px] z-50 w-[220px] bg-white rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,.18)] border border-border py-2" role="menu">
                 {EJES_RADAR.map((e, i) => (
                   <button key={e.id} role="menuitem" onClick={() => setAbierto('m:' + i)} className={`flex w-full items-center justify-between text-left px-4 py-2 text-[13.5px] hover:bg-surface ${abierto === 'm:' + i ? 'bg-surface font-semibold' : ''}`}>
-                    <span>{e.nombre}</span>{pw[i] !== PESO_BASE ? <span className="text-accent text-[12px] font-semibold">{pw[i]}</span> : <span className="text-muted">›</span>}
+                    <span>{e.nombre}</span>{pw[i] !== PESO_BASE ? <span className="text-ink text-[12px] font-semibold">{pw[i]}</span> : <span className="text-muted">›</span>}
                   </button>
                 ))}
               </div>
@@ -328,13 +326,13 @@ function PanelRadar({ R, huecos: hs, modo }) {
                 <th scope="row" className="text-left px-2 py-2 font-semibold leading-tight">{e.nombre}<span className="block text-[11px] text-muted font-normal">{e.sube ? 'más es mejor' : 'menos es mejor'}</span></th>
                 <td className="text-right px-2 text-muted whitespace-nowrap">{e.nada.txt}</td>
                 {e.planes.map((p, k) => (
-                  <td key={k} className={`text-right px-2 whitespace-nowrap ${p.mejor ? 'font-bold text-positive' : ''}`}>{p.txt}{p.mejor && <span aria-label="mejor plan en este eje"> ✓</span>}</td>
+                  <td key={k} className="text-right px-2 whitespace-nowrap">{p.txt}</td>
                 ))}
               </tr>
             ))}
           </tbody>
         </table>
-        <Pie>✓ marca el mejor plan en cada eje. En la telaraña, cada eje va de 10 (peor de los cuatro) a 100 (mejor de los cuatro), incluyendo «no hacer nada».</Pie>
+        <Pie>En la telaraña, cada eje va de 10 (peor de los cuatro) a 100 (mejor de los cuatro), incluyendo «no hacer nada».</Pie>
       </Tarjeta>
     </div>
   )
@@ -352,10 +350,10 @@ function GrafRadar({ R, huecos, modo, pequeno = false }) {
   const graf = (
     <ResponsiveContainer>
       <RadarChart data={datos} outerRadius={pequeno ? '80%' : '72%'}>
-        <PolarGrid stroke="#DDD" />
-        {!pequeno && <PolarAngleAxis dataKey="eje" tick={{ fontSize: 13, fill: '#222' }} />}
+        <PolarGrid stroke="#dddddd" />
+        {!pequeno && <PolarAngleAxis dataKey="eje" tick={{ fontSize: 13, fill: '#5b6b63' }} />}
         <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-        <Radar dataKey="nada" stroke="#9A9A9A" strokeDasharray="5 4" fill="#9A9A9A" fillOpacity={0.06} isAnimationActive={false} />
+        <Radar dataKey="nada" stroke="#9fb2a6" strokeDasharray="5 4" fill="#9fb2a6" fillOpacity={0.06} isAnimationActive={false} />
         {huecos.map((h) => <Radar key={h.letra} dataKey={h.letra} stroke={h.color} strokeWidth={2.5} fill={h.color} fillOpacity={0.14} isAnimationActive={false} />)}
         {!pequeno && <Tooltip content={tip} />}
       </RadarChart>
@@ -366,7 +364,7 @@ function GrafRadar({ R, huecos, modo, pequeno = false }) {
     <div className="grid gap-4 items-start" style={{ gridTemplateColumns: 'minmax(0,1.35fr) minmax(0,1fr)' }}>
       <Tarjeta className="px-5 py-4">
         <h3 className="text-[17px] font-bold">Perfil de cada plan</h3>
-        <p className="text-[12.5px] text-muted">Cada eje va de peor a mejor entre los planes: cuanto más lejos del centro, mejor. Gana el plan más equilibrado, no solo el más rentable. Pasa el ratón por un eje para ver los valores reales.</p>
+        <p className="text-[12.5px] text-muted">Cada eje va de peor a mejor entre los planes. Cuanto más lejos del centro, mejor.</p>
         <div style={{ height: 440 }} role="img" aria-label="Gráfico de telaraña de los planes">{graf}</div>
         <LeyendaPlanes huecos={huecos} nada />
       </Tarjeta>
@@ -377,7 +375,7 @@ function GrafRadar({ R, huecos, modo, pequeno = false }) {
 
 const LeyendaPlanes = ({ huecos, nada }) => (
   <div className="flex items-center gap-4 text-[12.5px] text-muted">
-    {nada && <span><i className="inline-block w-3 h-3 bg-[#CFCFCF] mr-1.5 align-[-1px]" />No hacer nada</span>}
+    {nada && <span><i className="inline-block w-3 h-3 bg-[#d3ddd5] mr-1.5 align-[-1px]" />No hacer nada</span>}
     {huecos.map((h) => <span key={h.letra}><i className="inline-block w-3 h-3 mr-1.5 align-[-1px]" style={{ background: h.color }} />Plan {h.letra}</span>)}
   </div>
 )
@@ -408,31 +406,11 @@ function infoDisp(R, huecos) {
   return { planes, masRent, masBen }
 }
 
-function frasesDisp(info, pres) {
-  const f = []
-  const { masBen, masRent, planes } = info
-  if (masBen) {
-    if (masBen.gE > 0) f.push(`El Plan ${masBen.h.letra} es el que más beneficio da sobre no hacer nada (${sgn(masBen.gE)} USD).`)
-    else f.push(`Ningún plan mejora a no hacer nada en el escenario esperado: el Plan ${masBen.h.letra} es el que menos pierde (${sgn(masBen.gE)} USD).`)
-  }
-  if (masRent && masRent.gE > 0) f.push(`El Plan ${masRent.h.letra} es el más rentable: ${num(masRent.rent, 2)} USD de beneficio por cada USD gastado en camiones.`)
-  const cae = planes.filter((x) => x.gE > 0 && x.gP <= 0).map((x) => x.h.letra)
-  if (cae.length) f.push(`${cae.length > 1 ? 'Los planes' : 'El plan'} ${lista(cae)} ${cae.length > 1 ? 'ganan' : 'gana'} en el escenario esperado pero ${cae.length > 1 ? 'pierden' : 'pierde'} en el peor.`)
-  const firmes = planes.filter((x) => x.gP > 0).map((x) => x.h.letra)
-  if (firmes.length) f.push(`${firmes.length > 1 ? 'Los planes' : 'El plan'} ${lista(firmes)} ${firmes.length > 1 ? 'mantienen' : 'mantiene'} el beneficio incluso en el peor escenario.`)
-  const pasan = planes.filter((x) => x.avisos.length).map((x) => x.h.letra)
-  if (pasan.length) f.push(`${pasan.length > 1 ? 'Los planes' : 'El plan'} ${lista(pasan)} ${pasan.length > 1 ? 'incumplen' : 'incumple'} algún límite.`)
-  if (pres != null) {
-    const dentro = planes.filter((x) => x.coste <= pres).map((x) => x.h.letra), fuera = planes.filter((x) => x.coste > pres).map((x) => x.h.letra)
-    f.push(`Con un presupuesto de ${num(pres)} USD: ${dentro.length ? `caben ${lista(dentro)}` : 'no cabe ningún plan'}${fuera.length ? ` y se pasa${fuera.length > 1 ? 'n' : ''} ${lista(fuera)}` : ''}.`)
-  }
-  return f
-}
 
 const ESC_VER = [{ valor: 'ambos', texto: 'Ambos escenarios' }, { valor: 'esperado', texto: 'Esperado' }, { valor: 'peor', texto: 'Peor' }]
 
 function DetalleDisp({ R, x }) {
-  if (!x) return <Tarjeta className="px-5 py-4"><h3 className="text-[16px] font-bold mb-1">Detalle de un plan</h3><p className="text-[13px] text-muted">Pasa el ratón por un plan, o púlsalo, para ver aquí todos sus números. Púlsalo otra vez para soltarlo.</p></Tarjeta>
+  if (!x) return <Tarjeta className="px-5 py-4"><h3 className="text-[16px] font-bold mb-1">Detalle de un plan</h3><p className="text-[13px] text-muted">Pasa el ratón por un plan, o púlsalo, para ver aquí sus números.</p></Tarjeta>
   const filas = [
     ['Beneficio sobre no hacer nada', 'beneficio', (b, m) => b[m].beneficio3 - R.nada[m].beneficio3, (v) => `${sgn(v)} USD`],
     ['Coste de camiones', 'coste', (b, m) => b[m].coste, (v) => `${num(v)} USD`],
@@ -444,7 +422,7 @@ function DetalleDisp({ R, x }) {
   return (
     <Tarjeta className="px-5 py-4">
       <div className="flex items-center gap-2.5 mb-1"><Insignia letra={x.h.letra} size={26} /><h3 className="text-[16px] font-bold truncate">{nombrePlan(x.h.p, x.h.i)}</h3><span className="ml-auto text-[12.5px] text-muted whitespace-nowrap">{tareas} tareas · {num(x.r.minutos)} min</span></div>
-      <p className="text-[12px] text-muted mb-2">Cambios frente a no hacer nada. Verde: mejora; rojo: empeora.</p>
+      <p className="text-[12px] text-muted mb-2">Cambios frente a no hacer nada. Negro: mejora; gris: empeora.</p>
       <table className="w-full text-[13px] border-collapse">
         <thead className="bg-surface"><tr><th className="text-left font-semibold px-2 py-1.5 text-[12px]" /><th scope="col" className="text-right font-semibold px-2 text-[12px]">Esperado</th><th scope="col" className="text-right font-semibold px-2 text-[12px]">Peor</th></tr></thead>
         <tbody>
@@ -494,11 +472,11 @@ function GrafDispersion({ R, huecos, limites }) {
     return (
       <g opacity={dim ? 0.4 : 1} style={{ cursor: 'pointer' }}>
         {principal
-          ? <><circle cx={cx} cy={cy} r={grande ? 18 : 16} fill={col} stroke="#fff" strokeWidth={3} />
-              <text x={cx} y={cy + 5.5} textAnchor="middle" fontSize="16" fontWeight="800" fill="#fff">{letra}</text></>
-          : <circle cx={cx} cy={cy} r={6} fill="#fff" stroke={col} strokeWidth={3} />}
-        {principal && <text x={cx + 24} y={cy - 1} fontSize="14.5" fontWeight="800" fill="#222" stroke="#fff" strokeWidth="4" paintOrder="stroke">{payload.peor ? 'Peor caso: ' : ''}{sgn(payload.y)} USD
-          <tspan x={cx + 24} dy="16" fontSize="12" fontWeight="500" fill="#6B6B6B">{payload.otro != null ? `peor caso: ${sgn(payload.otro)}` : `gasta ${num(payload.x)}`}</tspan></text>}
+          ? <><circle cx={cx} cy={cy} r={grande ? 18 : 16} fill={col} stroke="#ffffff" strokeWidth={3} />
+              <text x={cx} y={cy + 5.5} textAnchor="middle" fontSize="16" fontWeight="800" fill="#ffffff">{letra}</text></>
+          : <circle cx={cx} cy={cy} r={6} fill="#ffffff" stroke={col} strokeWidth={3} />}
+        {principal && <text x={cx + 24} y={cy - 1} fontSize="14.5" fontWeight="800" fill="#5b6b63" stroke="#ffffff" strokeWidth="4" paintOrder="stroke">{payload.peor ? 'Peor caso: ' : ''}{sgn(payload.y)} USD
+          <tspan x={cx + 24} dy="16" fontSize="12" fontWeight="500" fill="#5b6b63">{payload.otro != null ? `peor caso: ${sgn(payload.otro)}` : `gasta ${num(payload.x)}`}</tspan></text>}
       </g>
     )
   }
@@ -515,7 +493,6 @@ function GrafDispersion({ R, huecos, limites }) {
       </div>
     )
   }
-  const frases = frasesDisp(info, pres)
   const pasoPres = Math.max(1, Math.round(xmax / 200))
   const dentro = (x) => pres == null || x.coste <= pres
 
@@ -525,7 +502,7 @@ function GrafDispersion({ R, huecos, limites }) {
     <div className="grid gap-4 items-start" style={{ gridTemplateColumns: 'minmax(0,1.35fr) minmax(0,1fr)' }}>
       <Tarjeta className="px-5 py-4">
         <h3 className="text-[17px] font-bold">Coste frente a beneficio</h3>
-        <p className="text-[12.5px] text-muted">Cada círculo es un plan. <b>Más a la izquierda</b>: gasta menos en camiones. <b>Más arriba</b>: gana más que no hacer nada. El círculo grande es el escenario esperado; el anillo pequeño, unido por una barra, es el peor caso. Pulsa un plan para ver su detalle.</p>
+        <p className="text-[12.5px] text-muted">Cada círculo es un plan. <b>Más a la izquierda</b>: gasta menos en camiones. <b>Más arriba</b>: gana más que no hacer nada. El círculo grande es el escenario esperado; el anillo pequeño, unido por una barra, es el peor caso.</p>
         <div className="flex items-center gap-3 flex-wrap my-2.5">
           <Segmentado valor={ver} onChange={setVer} opciones={ESC_VER} />
           <div className="ml-auto flex items-center gap-2 text-[12.5px]">
@@ -542,16 +519,16 @@ function GrafDispersion({ R, huecos, limites }) {
         <div style={{ height: 450 }} role="img" aria-label="Dispersión de coste frente a beneficio">
           <ResponsiveContainer>
             <ScatterChart margin={{ top: 14, right: 130, bottom: 30, left: 8 }}>
-              <CartesianGrid stroke="#EEEEEE" />
-              <ReferenceArea x1={0} x2={xmax} y1={0} y2={y1} fill="#2E9E5B" fillOpacity={0.05} stroke="none" label={{ value: '▲ Ganas más que sin hacer nada', position: 'insideTopLeft', fontSize: 12, fontWeight: 600, fill: '#2E7D4F' }} />
-              <ReferenceArea x1={0} x2={xmax} y1={y0} y2={0} fill="#fff" fillOpacity={0} stroke="none" label={{ value: '▼ Pierdes frente a no hacer nada', position: 'insideBottomLeft', fontSize: 12, fontWeight: 600, fill: '#8A8A8A' }} />
-              <XAxis type="number" dataKey="x" name="Coste" ticks={xt} domain={[0, xmax]} allowDataOverflow tick={{ fontSize: 12 }} stroke="#AFAFAF" tickFormatter={(v) => num(v)} label={{ value: 'Coste de camiones (USD) → más gasto', position: 'insideBottom', offset: -16, fontSize: 12.5, fill: '#6B6B6B' }} />
-              <YAxis type="number" dataKey="y" name="Beneficio" ticks={yt} domain={[y0, y1]} allowDataOverflow tick={{ fontSize: 12 }} stroke="#AFAFAF" tickFormatter={(v) => num(v)} width={60} label={{ value: '↑ Beneficio sobre no hacer nada (USD)', angle: -90, position: 'insideLeft', offset: -2, fontSize: 12.5, fill: '#6B6B6B', style: { textAnchor: 'middle' } }} />
+              <CartesianGrid stroke="#eef4ef" />
+              <ReferenceArea x1={0} x2={xmax} y1={0} y2={y1} fill="#5b6b63" fillOpacity={0.05} stroke="none" label={{ value: '▲ Ganas más que sin hacer nada', position: 'insideTopLeft', fontSize: 12, fontWeight: 600, fill: '#5b6b63' }} />
+              <ReferenceArea x1={0} x2={xmax} y1={y0} y2={0} fill="#ffffff" fillOpacity={0} stroke="none" label={{ value: '▼ Pierdes frente a no hacer nada', position: 'insideBottomLeft', fontSize: 12, fontWeight: 600, fill: '#9fb2a6' }} />
+              <XAxis type="number" dataKey="x" name="Coste" ticks={xt} domain={[0, xmax]} allowDataOverflow tick={{ fontSize: 12 }} stroke="#9fb2a6" tickFormatter={(v) => num(v)} label={{ value: 'Coste de camiones (USD) → más gasto', position: 'insideBottom', offset: -16, fontSize: 12.5, fill: '#5b6b63' }} />
+              <YAxis type="number" dataKey="y" name="Beneficio" ticks={yt} domain={[y0, y1]} allowDataOverflow tick={{ fontSize: 12 }} stroke="#9fb2a6" tickFormatter={(v) => num(v)} width={60} label={{ value: '↑ Beneficio sobre no hacer nada (USD)', angle: -90, position: 'insideLeft', offset: -2, fontSize: 12.5, fill: '#5b6b63', style: { textAnchor: 'middle' } }} />
               <ZAxis range={[260, 260]} />
-              <ReferenceLine y={0} stroke="#444" strokeWidth={1.5} label={{ value: 'no hacer nada', position: 'right', fontSize: 11.5, fontWeight: 600, fill: '#444' }} />
-              {cmax != null && <ReferenceLine x={cmax} stroke="#C0392B" strokeDasharray="6 4" label={{ value: `límite ${num(cmax)}`, position: 'top', fontSize: 11.5, fill: '#C0392B' }} />}
-              {pres != null && <ReferenceArea x1={pres} x2={xmax} y1={y0} y2={y1} fill="#6B6B6B" fillOpacity={0.09} stroke="none" label={{ value: 'Fuera de presupuesto', position: 'insideBottomRight', fontSize: 11.5, fontWeight: 600, fill: '#6B6B6B' }} />}
-              {pres != null && <ReferenceLine x={pres} stroke="#11A5A5" strokeWidth={2} label={{ value: `presupuesto ${num(pres)}`, position: 'insideTopRight', fontSize: 11.5, fontWeight: 600, fill: '#0A6B6B' }} />}
+              <ReferenceLine y={0} stroke="#33634d" strokeWidth={1.5} label={{ value: 'no hacer nada', position: 'right', fontSize: 11.5, fontWeight: 600, fill: '#33634d' }} />
+              {cmax != null && <ReferenceLine x={cmax} stroke="#5b6b63" strokeDasharray="6 4" label={{ value: `límite ${num(cmax)}`, position: 'top', fontSize: 11.5, fill: '#5b6b63' }} />}
+              {pres != null && <ReferenceArea x1={pres} x2={xmax} y1={y0} y2={y1} fill="#5b6b63" fillOpacity={0.09} stroke="none" label={{ value: 'Fuera de presupuesto', position: 'insideBottomRight', fontSize: 11.5, fontWeight: 600, fill: '#5b6b63' }} />}
+              {pres != null && <ReferenceLine x={pres} stroke="#5b6b63" strokeWidth={2} label={{ value: `presupuesto ${num(pres)}`, position: 'insideTopRight', fontSize: 11.5, fontWeight: 600, fill: '#5b6b63' }} />}
               <Tooltip content={tip} cursor={false} />
               {info.planes.map((x) => {
                 const L = x.h.letra
@@ -572,14 +549,14 @@ function GrafDispersion({ R, huecos, limites }) {
         <div className="flex items-center gap-4 text-[12.5px] text-muted flex-wrap">
           <span><i className="inline-block w-4 h-4 rounded-full bg-muted mr-1.5 align-[-3px]" />Escenario esperado</span>
           <span><i className="inline-block w-2.5 h-2.5 rounded-full border-[3px] border-muted bg-white mr-1.5 align-[-1px]" />Peor escenario</span>
-          {cmax != null && <span><i className="inline-block w-4 border-t-2 border-dashed border-[#C0392B] mr-1.5 align-[3px]" />Límite de coste</span>}
-          {pres != null && <span><i className="inline-block w-4 border-t-2 border-[#11A5A5] mr-1.5 align-[3px]" />Tu presupuesto</span>}
+          {cmax != null && <span><i className="inline-block w-4 border-t-2 border-dashed border-[#5b6b63] mr-1.5 align-[3px]" />Límite de coste</span>}
+          {pres != null && <span><i className="inline-block w-4 border-t-2 border-[#5b6b63] mr-1.5 align-[3px]" />Tu presupuesto</span>}
         </div>
       </Tarjeta>
       <div className="space-y-4 min-w-0">
         <Tarjeta className="px-5 py-4">
           <h3 className="text-[16px] font-bold">Cuánto rinde cada USD</h3>
-          <p className="text-[12.5px] text-muted mb-2">Pulsa un plan para ver su detalle. Beneficio sobre no hacer nada, en USD.</p>
+          <p className="text-[12.5px] text-muted mb-2">Beneficio sobre no hacer nada, en USD.</p>
           <table className="w-full text-[13px] border-collapse" aria-label="Rentabilidad de cada plan">
             <thead className="bg-surface"><tr>
               <th scope="col" className="text-left font-semibold px-2 py-2 text-[12px]">Plan</th>
@@ -590,7 +567,7 @@ function GrafDispersion({ R, huecos, limites }) {
             </tr></thead>
             <tbody>
               {info.planes.map((x) => {
-                const L = x.h.letra, gana = info.masRent && info.masRent.h.letra === L && x.gE > 0, activo = act === L
+                const L = x.h.letra, activo = act === L
                 return (
                   <tr key={L} onMouseEnter={() => setHov(L)} onMouseLeave={() => setHov(null)} onClick={() => alternar(L)}
                     className={`border-b border-border last:border-0 cursor-pointer transition-colors ${activo ? 'bg-surface' : 'hover:bg-surface'} ${act && !activo ? 'opacity-60' : ''}`}>
@@ -599,18 +576,18 @@ function GrafDispersion({ R, huecos, limites }) {
                         <Insignia letra={L} size={22} />
                         {x.avisos.length > 0 && <span className="text-warning-ink inline-flex" title={'Incumple un límite: ' + x.avisos.join(' · ')} role="img" aria-label="Incumple un límite"><IconAviso size={14} /></span>}
                       </button>
-                      {!dentro(x) && <span className="block text-[11px] font-semibold text-[#0A6B6B]">Se pasa del presupuesto</span>}
+                      {!dentro(x) && <span className="block text-[11px] font-semibold text-[#5b6b63]">Se pasa del presupuesto</span>}
                     </th>
                     <td className={`text-right px-2 font-semibold whitespace-nowrap ${claseVar('beneficio', x.gE)}`}>{sgn(x.gE)}</td>
                     <td className="text-right px-2 whitespace-nowrap">{num(x.coste)}</td>
-                    {hayGanancia && <td className={`text-right px-2 whitespace-nowrap ${gana ? 'font-bold text-positive' : ''}`}>{x.rent == null ? '—' : sgn(x.rent, 2)}{gana && <span aria-label="más rentable"> ✓</span>}</td>}
+                    {hayGanancia && <td className="text-right px-2 whitespace-nowrap">{x.rent == null ? '—' : sgn(x.rent, 2)}</td>}
                     <td className={`text-right px-2 whitespace-nowrap font-semibold ${claseVar('beneficio', x.gP)}`}>{sgn(x.gP)}</td>
                   </tr>
                 )
               })}
             </tbody>
           </table>
-          <Pie>«Por USD gastado»: beneficio dividido entre el coste de camiones (esperado). ✓: el más rentable. «Peor caso»: beneficio con la demanda más desfavorable.</Pie>
+          <Pie>«Por USD gastado»: beneficio dividido entre el coste de camiones (esperado). «Peor caso»: beneficio con la demanda más desfavorable.</Pie>
         </Tarjeta>
         <DetalleDisp R={R} x={xAct} />
       </div>
@@ -644,24 +621,9 @@ function tendencia(s, n) {
   return { fin, ritmo, cruza, texto, tipo }
 }
 
-function frasesDias(info, ver) {
-  const { n, planes } = info
-  const ser = (x) => (ver === 'peor' ? x.sP : x.sE)
-  const t = planes.map((x) => ({ x, ...tendencia(ser(x), n) }))
-  const f = []
-  const mejor = t.reduce((a, b) => (b.fin > a.fin ? b : a))
-  f.push(mejor.fin >= 0
-    ? `Al terminar el día ${n}, el Plan ${mejor.x.h.letra} es el que mejor queda: ${sgn(mejor.fin)} USD frente a no hacer nada.`
-    : `Ningún plan compensa su coste en ${n} días${ver === 'peor' ? ' (peor escenario)' : ''}: el Plan ${mejor.x.h.letra} es el que menos pierde (${sgn(mejor.fin)} USD).`)
-  const mejoran = t.filter((z) => z.tipo === 'mejora').map((z) => z.x.h.letra), empeoran = t.filter((z) => z.tipo === 'empeora').map((z) => z.x.h.letra), ya = t.filter((z) => z.tipo === 'ya').map((z) => z.x.h.letra)
-  if (ya.length) f.push(`${ya.length > 1 ? 'Los planes' : 'El plan'} ${lista(ya)} ya ${ya.length > 1 ? 'compensan' : 'compensa'} su coste dentro de estos ${n} días.`)
-  if (mejoran.length) f.push(`${mejoran.length > 1 ? 'Los planes' : 'El plan'} ${lista(mejoran)} ${mejoran.length > 1 ? 'mejoran' : 'mejora'} cada día y ${mejoran.length > 1 ? 'acabarían' : 'acabaría'} compensando si se mantiene el ritmo.`)
-  if (empeoran.length) f.push(`${empeoran.length > 1 ? 'Los planes' : 'El plan'} ${lista(empeoran)} ${empeoran.length > 1 ? 'pierden' : 'pierde'} cada día más que no hacer nada: el último día no compensa el coste de los camiones.`)
-  return f
-}
 
 function DetalleDias({ info, x }) {
-  if (!x) return <Tarjeta className="px-5 py-4"><h3 className="text-[16px] font-bold mb-1">Detalle de un plan</h3><p className="text-[13px] text-muted">Pasa el ratón por un plan, o púlsalo, para ver día a día cuánto gana o pierde. Púlsalo otra vez para soltarlo.</p></Tarjeta>
+  if (!x) return <Tarjeta className="px-5 py-4"><h3 className="text-[16px] font-bold mb-1">Detalle de un plan</h3><p className="text-[13px] text-muted">Pasa el ratón por un plan, o púlsalo, para ver día a día cuánto gana o pierde.</p></Tarjeta>
   const n = info.n
   const etiqueta = (i) => (i === 0 ? 'Hoy (coste de camiones)' : `Día ${i}`)
   return (
@@ -719,9 +681,9 @@ export function GraficoDias({ R, huecos }) {
 
   const insigniaFin = (x, principal) => ({ x: px, y: py, index, value }) => index === n ? (
     <g style={{ cursor: 'pointer' }} opacity={act && act !== x.h.letra ? 0.35 : 1} onClick={() => alternar(x.h.letra)}>
-      <circle cx={px + 14} cy={py} r={11} fill={principal ? x.h.color : '#fff'} stroke={x.h.color} strokeWidth={2.5} />
+      <circle cx={px + 14} cy={py} r={11} fill={principal ? x.h.color : '#ffffff'} stroke={x.h.color} strokeWidth={2.5} />
       <text x={px + 14} y={py + 4} textAnchor="middle" fontSize="11.5" fontWeight="800" fill={principal ? TEXTO_PLAN[x.h.letra] : x.h.color}>{x.h.letra}</text>
-      <text x={px + 30} y={py + 5} fontSize="13" fontWeight="700" fill="#222" stroke="#fff" strokeWidth="4" paintOrder="stroke">{sgn(value)}</text>
+      <text x={px + 30} y={py + 5} fontSize="13" fontWeight="700" fill="#5b6b63" stroke="#ffffff" strokeWidth="4" paintOrder="stroke">{sgn(value)}</text>
     </g>
   ) : null
 
@@ -738,19 +700,18 @@ export function GraficoDias({ R, huecos }) {
       </div>
     )
   }
-  const frases = frasesDias(info, ver)
   const serT = (x) => (ver === 'peor' ? x.sP : x.sE)
 
   const ejes = (
     <>
-      <CartesianGrid stroke="#EEEEEE" vertical={false} />
-      <ReferenceArea y1={0} y2={y1} fill="#2E9E5B" fillOpacity={0.05} stroke="none" label={{ value: '▲ Ya compensa', position: 'insideTopLeft', fontSize: 12, fontWeight: 600, fill: '#2E7D4F' }} />
-      <ReferenceArea y1={y0} y2={0} fill="#fff" fillOpacity={0} stroke="none" label={{ value: '▼ Aún no compensa', position: 'insideBottomLeft', fontSize: 12, fontWeight: 600, fill: '#8A8A8A' }} />
-      <XAxis dataKey="dia" tick={{ fontSize: 13, fontWeight: 600 }} stroke="#AFAFAF" padding={{ left: 24, right: 24 }} />
-      <YAxis ticks={yt} domain={[y0, y1]} allowDataOverflow tick={{ fontSize: 12, fill: '#6B6B6B' }} stroke="#AFAFAF" width={60} tickFormatter={(v) => num(v)}
-        label={{ value: forma === 'acum' ? '↑ Beneficio acumulado sobre no hacer nada (USD)' : '↑ Ganancia de cada día sobre no hacer nada (USD)', angle: -90, position: 'insideLeft', offset: -2, fontSize: 12.5, fill: '#6B6B6B', style: { textAnchor: 'middle' } }} />
-      <ReferenceLine y={0} stroke="#444" strokeWidth={1.5} label={{ value: 'no hacer nada', position: 'right', fontSize: 11.5, fontWeight: 600, fill: '#444' }} />
-      <Tooltip content={tip} cursor={{ stroke: '#CCC', strokeDasharray: '3 3' }} />
+      <CartesianGrid stroke="#eef4ef" vertical={false} />
+      <ReferenceArea y1={0} y2={y1} fill="#5b6b63" fillOpacity={0.05} stroke="none" label={{ value: '▲ Ya compensa', position: 'insideTopLeft', fontSize: 12, fontWeight: 600, fill: '#5b6b63' }} />
+      <ReferenceArea y1={y0} y2={0} fill="#ffffff" fillOpacity={0} stroke="none" label={{ value: '▼ Aún no compensa', position: 'insideBottomLeft', fontSize: 12, fontWeight: 600, fill: '#9fb2a6' }} />
+      <XAxis dataKey="dia" tick={{ fontSize: 13, fontWeight: 600 }} stroke="#9fb2a6" padding={{ left: 24, right: 24 }} />
+      <YAxis ticks={yt} domain={[y0, y1]} allowDataOverflow tick={{ fontSize: 12, fill: '#5b6b63' }} stroke="#9fb2a6" width={60} tickFormatter={(v) => num(v)}
+        label={{ value: forma === 'acum' ? '↑ Beneficio acumulado sobre no hacer nada (USD)' : '↑ Ganancia de cada día sobre no hacer nada (USD)', angle: -90, position: 'insideLeft', offset: -2, fontSize: 12.5, fill: '#5b6b63', style: { textAnchor: 'middle' } }} />
+      <ReferenceLine y={0} stroke="#33634d" strokeWidth={1.5} label={{ value: 'no hacer nada', position: 'right', fontSize: 11.5, fontWeight: 600, fill: '#33634d' }} />
+      <Tooltip content={tip} cursor={{ stroke: '#d3ddd5', strokeDasharray: '3 3' }} />
     </>
   )
 
@@ -759,7 +720,7 @@ export function GraficoDias({ R, huecos }) {
       <div className="grid gap-4 items-start" style={{ gridTemplateColumns: 'minmax(0,1.35fr) minmax(0,1fr)' }}>
         <Tarjeta className="px-5 py-4">
           <h3 className="text-[17px] font-bold">Beneficio frente a no hacer nada, día a día</h3>
-          <p className="text-[12.5px] text-muted">Hoy se pagan los camiones, así que todos los planes parten por debajo de cero. Cada día siguiente se ve si los viajes que evita el plan compensan ese gasto. <b>Línea continua</b>: escenario esperado; <b>línea discontinua</b>: el peor. Pulsa un plan para ver su detalle.</p>
+          <p className="text-[12.5px] text-muted">Hoy se pagan los camiones, así que todos los planes parten por debajo de cero. Cada día siguiente se ve si los viajes que evita el plan compensan ese gasto. <b>Línea continua</b>: escenario esperado; <b>línea discontinua</b>: el peor.</p>
           <div className="flex items-center gap-3 flex-wrap my-2.5">
             <Segmentado valor={forma} onChange={setForma} opciones={FORMA_DIAS} />
             <Segmentado className="ml-auto" valor={ver} onChange={setVer} opciones={VER_DIAS} />
@@ -775,9 +736,9 @@ export function GraficoDias({ R, huecos }) {
                     return (
                       <React.Fragment key={L}>
                         {verP && <Line type="linear" dataKey={L + '_p'} stroke={x.h.color} strokeWidth={ver === 'peor' ? 3.5 : 2} strokeDasharray={ver === 'peor' ? undefined : '6 5'} strokeOpacity={dim ? 0.25 : ver === 'peor' ? 1 : 0.75}
-                          dot={ver === 'peor' ? { r: 5, fill: x.h.color, stroke: '#fff', strokeWidth: 2 } : { r: 3.5, fill: '#fff', stroke: x.h.color, strokeWidth: 2 }} activeDot={false} isAnimationActive={false} label={ver === 'peor' ? insigniaFin(x, true) : undefined} {...ev} />}
+                          dot={ver === 'peor' ? { r: 5, fill: x.h.color, stroke: '#ffffff', strokeWidth: 2 } : { r: 3.5, fill: '#ffffff', stroke: x.h.color, strokeWidth: 2 }} activeDot={false} isAnimationActive={false} label={ver === 'peor' ? insigniaFin(x, true) : undefined} {...ev} />}
                         {verE && <Line type="linear" dataKey={L} stroke={x.h.color} strokeWidth={grande ? 5 : 3.5} strokeOpacity={dim ? 0.25 : 1}
-                          dot={{ r: grande ? 6 : 5, fill: x.h.color, stroke: '#fff', strokeWidth: 2 }} activeDot={false} isAnimationActive={false} label={insigniaFin(x, true)} {...ev} />}
+                          dot={{ r: grande ? 6 : 5, fill: x.h.color, stroke: '#ffffff', strokeWidth: 2 }} activeDot={false} isAnimationActive={false} label={insigniaFin(x, true)} {...ev} />}
                       </React.Fragment>
                     )
                   })}
@@ -790,7 +751,7 @@ export function GraficoDias({ R, huecos }) {
                     return (
                       <Bar key={L} dataKey={key} fill={x.h.color} fillOpacity={dim ? 0.25 : 1} radius={[3, 3, 3, 3]} isAnimationActive={false}
                         onMouseEnter={() => setHov(L)} onMouseLeave={() => setHov(null)} onClick={() => alternar(L)} style={{ cursor: 'pointer' }}>
-                        <LabelList dataKey={key} position="top" formatter={(v) => sgn(v)} style={{ fontSize: 11, fontWeight: 700, fill: '#222' }} />
+                        <LabelList dataKey={key} position="top" formatter={(v) => sgn(v)} style={{ fontSize: 11, fontWeight: 700, fill: '#5b6b63' }} />
                       </Bar>
                     )
                   })}
@@ -807,7 +768,7 @@ export function GraficoDias({ R, huecos }) {
         <div className="space-y-4 min-w-0">
           <Tarjeta className="px-5 py-4">
             <h3 className="text-[16px] font-bold">Resultado acumulado por día</h3>
-            <p className="text-[12.5px] text-muted mb-2">USD frente a no hacer nada ({ver === 'peor' ? 'peor escenario' : 'escenario esperado'}). Pulsa un plan para ver su detalle.</p>
+            <p className="text-[12.5px] text-muted mb-2">USD frente a no hacer nada ({ver === 'peor' ? 'peor escenario' : 'escenario esperado'}).</p>
             <table className="w-full text-[13px] border-collapse" aria-label="Resultado acumulado de cada plan por día">
               <thead className="bg-surface"><tr>
                 <th scope="col" className="text-left font-semibold px-2 py-2 text-[12px]">Plan</th>
@@ -856,25 +817,9 @@ function infoZonas(R, huecos, modo) {
 
 const tocaZona = (t, z) => (t[0] === 'CAMBIO' ? t[1] === z : t[1] === z || t[2] === z)
 
-function frasesZonas(info, modo) {
-  const { zonas, totNada, tot, planes } = info
-  const f = []
-  const top = zonas[0]
-  f.push(`Sin hacer nada se pierden ${num(totNada)} viajes en 3 días${modo === 'peor' ? ' (peor escenario)' : ''}. La zona más afectada es ${top.nombre}, con ${num(top.nada)} (${num((top.nada / Math.max(totNada, 1)) * 100)} %).`)
-  const ev = tot.map((t) => ({ ...t, ev: totNada - t.v }))
-  const mejor = ev.reduce((a, b) => (b.ev > a.ev ? b : a))
-  f.push(mejor.ev > 0
-    ? `El Plan ${mejor.L} es el que más viajes evita en total: ${num(mejor.ev)} menos (${num((mejor.ev / Math.max(totNada, 1)) * 100)} %).`
-    : `Ningún plan reduce los viajes perdidos: el Plan ${mejor.L} es el que menos los aumenta (${sgn(-mejor.ev)}).`)
-  const ayuda = top.planes.reduce((a, b) => (b.d < a.d ? b : a))
-  f.push(ayuda.d < 0 ? `En ${top.nombre}, la zona más afectada, el que más ayuda es el Plan ${ayuda.L} (${sgn(ayuda.d)} viajes perdidos).` : `En ${top.nombre}, la zona más afectada, ningún plan reduce los viajes perdidos.`)
-  const peores = zonas.flatMap((z) => z.planes.filter((p) => p.d > 0).map((p) => ({ ...p, z: z.nombre }))).sort((a, b) => b.d - a.d).slice(0, 2)
-  if (peores.length) f.push(`Ojo: ${peores.map((p) => `el Plan ${p.L} pierde ${num(p.d)} viajes más que no hacer nada en ${p.z}`).join('; ')}.`)
-  return f
-}
 
 function DetalleZona({ info, z }) {
-  if (!z) return <Tarjeta className="px-5 py-4"><h3 className="text-[16px] font-bold mb-1">Detalle de una zona</h3><p className="text-[13px] text-muted">Pulsa una zona (en el gráfico o en la tabla) para ver qué hace cada plan en ella. Púlsala otra vez para soltarla.</p></Tarjeta>
+  if (!z) return <Tarjeta className="px-5 py-4"><h3 className="text-[16px] font-bold mb-1">Detalle de una zona</h3><p className="text-[13px] text-muted">Pulsa una zona, en el gráfico o en la tabla, para ver qué hace cada plan en ella.</p></Tarjeta>
   return (
     <Tarjeta className="px-5 py-4">
       <h3 className="text-[16px] font-bold">{z.nombre}</h3>
@@ -924,7 +869,6 @@ export function GraficoZonas({ R, huecos, modo }) {
   const yt = abs ? ticksBonitos(0, Math.max(...vals, 1) * 1.1) : ticksBonitos(Math.min(...vals, 0) - 1, Math.max(...vals, 0) + 1)
   const y0 = yt[0], y1 = yt[yt.length - 1]
   const op = (i) => (zact == null || zact === i ? 1 : 0.3)
-  const frases = frasesZonas(info, modo)
   const tip = ({ active, payload }) => {
     const f = active && payload?.length ? payload[0].payload : null
     if (!f) return null
@@ -943,7 +887,7 @@ export function GraficoZonas({ R, huecos, modo }) {
       <div className="grid gap-4 items-start" style={{ gridTemplateColumns: 'minmax(0,1.35fr) minmax(0,1fr)' }}>
         <Tarjeta className="px-5 py-4">
           <h3 className="text-[17px] font-bold">{abs ? 'Viajes perdidos por zona (3 días)' : 'Viajes que evita cada plan, por zona'}</h3>
-          <p className="text-[12.5px] text-muted">{abs ? 'Cuanto más baja la barra, mejor. La gris es no hacer nada: un plan ayuda en una zona si su barra queda por debajo de la gris.' : 'Frente a no hacer nada. Por encima de 0: el plan evita viajes perdidos en esa zona; por debajo: pierde más viajes que sin hacer nada.'} Las zonas van de la más afectada a la menos. Pulsa una zona para ver el detalle.</p>
+          <p className="text-[12.5px] text-muted">{abs ? 'Cuanto más baja la barra, mejor. La gris es no hacer nada: un plan ayuda en una zona si su barra queda por debajo de la gris.' : 'Frente a no hacer nada. Por encima de 0: el plan evita viajes perdidos en esa zona; por debajo: pierde más viajes que sin hacer nada.'} Las zonas van de la más afectada a la menos.</p>
           <div className="flex items-center gap-2 flex-wrap my-2.5">
             <Segmentado valor={vista} onChange={setVista} opciones={VISTA_ZONAS} />
             <div className="ml-auto flex items-center gap-1.5">
@@ -963,29 +907,29 @@ export function GraficoZonas({ R, huecos, modo }) {
               <BarChart data={datos} margin={{ top: 22, right: 12, bottom: 4, left: 8 }} barCategoryGap="18%" barGap={2}
                 onClick={(st) => { const i = st?.activePayload?.[0]?.payload?.i; if (i != null) alternarZona(i) }}
                 onMouseMove={(st) => { const i = st?.activePayload?.[0]?.payload?.i; setZhov(i ?? null) }} onMouseLeave={() => setZhov(null)}>
-                <CartesianGrid stroke="#EEEEEE" vertical={false} />
-                {!abs && <ReferenceArea y1={0} y2={y1} fill="#2E9E5B" fillOpacity={0.05} stroke="none" label={{ value: '▲ Evita viajes perdidos', position: 'insideTopLeft', fontSize: 12, fontWeight: 600, fill: '#2E7D4F' }} />}
-                {!abs && <ReferenceArea y1={y0} y2={0} fill="#fff" fillOpacity={0} stroke="none" label={{ value: '▼ Pierde más que sin hacer nada', position: 'insideBottomLeft', fontSize: 12, fontWeight: 600, fill: '#8A8A8A' }} />}
-                <XAxis dataKey="zona" tick={{ fontSize: 13, fontWeight: 600 }} stroke="#AFAFAF" />
-                <YAxis ticks={yt} domain={[y0, y1]} allowDataOverflow width={52} tick={{ fontSize: 12, fill: '#6B6B6B' }} stroke="#AFAFAF" tickFormatter={(v) => num(v)}
-                  label={{ value: abs ? 'Viajes perdidos en 3 días' : '↑ Viajes evitados frente a no hacer nada', angle: -90, position: 'insideLeft', offset: -2, fontSize: 12.5, fill: '#6B6B6B', style: { textAnchor: 'middle' } }} />
-                {!abs && <ReferenceLine y={0} stroke="#444" strokeWidth={1.5} />}
+                <CartesianGrid stroke="#eef4ef" vertical={false} />
+                {!abs && <ReferenceArea y1={0} y2={y1} fill="#5b6b63" fillOpacity={0.05} stroke="none" label={{ value: '▲ Evita viajes perdidos', position: 'insideTopLeft', fontSize: 12, fontWeight: 600, fill: '#5b6b63' }} />}
+                {!abs && <ReferenceArea y1={y0} y2={0} fill="#ffffff" fillOpacity={0} stroke="none" label={{ value: '▼ Pierde más que sin hacer nada', position: 'insideBottomLeft', fontSize: 12, fontWeight: 600, fill: '#9fb2a6' }} />}
+                <XAxis dataKey="zona" tick={{ fontSize: 13, fontWeight: 600 }} stroke="#9fb2a6" />
+                <YAxis ticks={yt} domain={[y0, y1]} allowDataOverflow width={52} tick={{ fontSize: 12, fill: '#5b6b63' }} stroke="#9fb2a6" tickFormatter={(v) => num(v)}
+                  label={{ value: abs ? 'Viajes perdidos en 3 días' : '↑ Viajes evitados frente a no hacer nada', angle: -90, position: 'insideLeft', offset: -2, fontSize: 12.5, fill: '#5b6b63', style: { textAnchor: 'middle' } }} />
+                {!abs && <ReferenceLine y={0} stroke="#33634d" strokeWidth={1.5} />}
                 <Tooltip content={tip} cursor={{ fill: 'rgba(0,0,0,.05)' }} />
-                {abs && <Bar dataKey="nada" fill="#BDBDBD" radius={[3, 3, 0, 0]} isAnimationActive={false}>
+                {abs && <Bar dataKey="nada" fill="#9fb2a6" radius={[3, 3, 0, 0]} isAnimationActive={false}>
                   {datos.map((f) => <Cell key={f.i} fillOpacity={op(f.i)} />)}
-                  <LabelList dataKey="nada" position="top" formatter={(v) => num(v)} style={{ fontSize: 10.5, fontWeight: 700, fill: '#6B6B6B' }} />
+                  <LabelList dataKey="nada" position="top" formatter={(v) => num(v)} style={{ fontSize: 10.5, fontWeight: 700, fill: '#5b6b63' }} />
                 </Bar>}
                 {visibles.map((x) => (
                   <Bar key={x.h.letra} dataKey={x.h.letra} fill={x.h.color} radius={[3, 3, 3, 3]} isAnimationActive={false}>
                     {datos.map((f) => <Cell key={f.i} fillOpacity={op(f.i)} />)}
-                    <LabelList dataKey={x.h.letra} position="top" formatter={(v) => (abs ? num(v) : sgn(v))} style={{ fontSize: 10.5, fontWeight: 700, fill: '#222' }} />
+                    <LabelList dataKey={x.h.letra} position="top" formatter={(v) => (abs ? num(v) : sgn(v))} style={{ fontSize: 10.5, fontWeight: 700, fill: '#5b6b63' }} />
                   </Bar>
                 ))}
               </BarChart>
             </ResponsiveContainer>
           </div>
           <div className="flex items-center gap-4 text-[12.5px] text-muted flex-wrap">
-            {abs && <span><i className="inline-block w-3 h-3 bg-[#BDBDBD] mr-1.5 align-[-1px]" />No hacer nada</span>}
+            {abs && <span><i className="inline-block w-3 h-3 bg-[#9fb2a6] mr-1.5 align-[-1px]" />No hacer nada</span>}
             {info.planes.map((x) => <span key={x.h.letra} className={ocultos.includes(x.h.letra) ? 'opacity-40' : ''}><i className="inline-block w-3 h-3 mr-1.5 align-[-1px]" style={{ background: x.h.color }} />Plan {x.h.letra}</span>)}
             <span className="ml-auto">{modo === 'peor' ? 'Peor escenario' : 'Escenario esperado'}</span>
           </div>
@@ -993,7 +937,7 @@ export function GraficoZonas({ R, huecos, modo }) {
         <div className="space-y-4 min-w-0">
           <Tarjeta className="px-5 py-4">
             <h3 className="text-[16px] font-bold">Cifras por zona</h3>
-            <p className="text-[12.5px] text-muted mb-2">Viajes perdidos en 3 días y, debajo, el cambio frente a no hacer nada. Verde: el plan pierde menos viajes; ✓: el mejor de la zona.</p>
+            <p className="text-[12.5px] text-muted mb-2">Viajes perdidos en 3 días y, debajo, el cambio frente a no hacer nada. En negro, el plan pierde menos viajes que sin hacer nada.</p>
             <table className="w-full text-[13px] border-collapse" aria-label="Viajes perdidos por zona y plan">
               <thead className="bg-surface"><tr>
                 <th scope="col" className="text-left font-semibold px-2 py-2 text-[12px]">Zona</th>
@@ -1002,7 +946,7 @@ export function GraficoZonas({ R, huecos, modo }) {
               </tr></thead>
               <tbody>
                 {info.zonas.map((z) => {
-                  const min = Math.min(...z.planes.map((p) => p.v)), activo = zact === z.i
+                  const activo = zact === z.i
                   return (
                     <tr key={z.i} onMouseEnter={() => setZhov(z.i)} onMouseLeave={() => setZhov(null)} onClick={() => alternarZona(z.i)}
                       className={`border-b border-border cursor-pointer transition-colors ${activo ? 'bg-surface' : 'hover:bg-surface'} ${zact != null && !activo ? 'opacity-60' : ''}`}>
@@ -1010,7 +954,7 @@ export function GraficoZonas({ R, huecos, modo }) {
                       <td className="text-right px-2 text-muted whitespace-nowrap">{num(z.nada)}</td>
                       {z.planes.map((p) => (
                         <td key={p.L} className="text-right px-2 py-1 leading-tight whitespace-nowrap">
-                          <div className="font-semibold">{num(p.v)}{p.v === min && p.d < 0 && <span className="text-positive" aria-label="mejor plan en la zona"> ✓</span>}</div>
+                          <div className="font-semibold">{num(p.v)}</div>
                           <div className={`text-[11.5px] font-semibold ${claseVar('perdidos', p.d)}`}>{sgn(p.d)}</div>
                         </td>
                       ))}
@@ -1050,26 +994,9 @@ function infoEsc(R, huecos, met) {
   return { planes }
 }
 
-function frasesEsc(info, met) {
-  const { planes } = info
-  const f = []
-  const mejorE = planes.reduce((a, b) => (b.E > a.E ? b : a)), mejorP = planes.reduce((a, b) => (b.P > a.P ? b : a))
-  f.push(mejorE.h.letra === mejorP.h.letra
-    ? `El Plan ${mejorE.h.letra} es el mejor en ${met.nombre} tanto en el escenario esperado (${met.f(mejorE.E)}) como en el peor (${met.f(mejorE.P)}).`
-    : `El mejor plan cambia según la demanda: en ${met.nombre}, el ${mejorE.h.letra} gana en el escenario esperado (${met.f(mejorE.E)}) y el ${mejorP.h.letra} en el peor (${met.f(mejorP.P)}).`)
-  const estable = planes.reduce((a, b) => (Math.abs(b.caida) < Math.abs(a.caida) ? b : a)), frag = planes.reduce((a, b) => (Math.abs(b.caida) > Math.abs(a.caida) ? b : a))
-  if (planes.length > 1 && estable.h.letra !== frag.h.letra) f.push(`El Plan ${estable.h.letra} es el más estable (varía ${met.f(Math.abs(estable.caida)).replace('+', '')} entre un escenario y otro) y el ${frag.h.letra} el más sensible (${met.f(Math.abs(frag.caida)).replace('+', '')}).`)
-  const siempre = planes.filter((x) => x.gP > 0).map((x) => x.h.letra), normal = planes.filter((x) => x.gE > 0 && x.gP <= 0).map((x) => x.h.letra)
-  if (!siempre.length && !normal.length) f.push('Ningún plan compensa a no hacer nada a 3 días, ni siquiera en el escenario esperado.')
-  else {
-    if (siempre.length) f.push(`${siempre.length > 1 ? 'Los planes' : 'El plan'} ${lista(siempre)} ${siempre.length > 1 ? 'compensan' : 'compensa'} incluso en el peor escenario.`)
-    if (normal.length) f.push(`${normal.length > 1 ? 'Los planes' : 'El plan'} ${lista(normal)} solo ${normal.length > 1 ? 'compensan' : 'compensa'} si la demanda es la esperada.`)
-  }
-  return f
-}
 
 function DetalleEsc({ R, x }) {
-  if (!x) return <Tarjeta className="px-5 py-4"><h3 className="text-[16px] font-bold mb-1">Detalle de un plan</h3><p className="text-[13px] text-muted">Pulsa un plan (en el gráfico o en la tabla) para ver todas sus métricas en los dos escenarios. Púlsalo otra vez para soltarlo.</p></Tarjeta>
+  if (!x) return <Tarjeta className="px-5 py-4"><h3 className="text-[16px] font-bold mb-1">Detalle de un plan</h3><p className="text-[13px] text-muted">Pulsa un plan, en el gráfico o en la tabla, para ver sus métricas en los dos escenarios.</p></Tarjeta>
   const filas = [...MET_ESC.map((m) => ({ n: m.texto, E: m.get(x.r, R.nada, 'esperado'), P: m.get(x.r, R.nada, 'peor'), f: m.f })),
     { n: 'Coste de camiones', E: x.r.esperado.coste, P: x.r.peor.coste, f: (v) => `${num(v)} USD`, neutro: true }]
   return (
@@ -1109,10 +1036,9 @@ function GrafEscenarios({ R, huecos, mets }) {
   const rango = Math.max(Math.max(...vals, 0) - Math.min(...vals, 0), 1)
   const yt = ticksBonitos(Math.min(...vals, 0) - rango * 0.1, Math.max(...vals, 0) + rango * 0.15)
   const y0 = yt[0], y1 = yt[yt.length - 1]
-  const frases = frasesEsc(info, met)
   // Etiqueta propia (sin heredar el borde discontinuo de la barra): encima si el valor es positivo, debajo si es negativo
   const etiquetaBarra = (fuerte) => ({ x, y, width, height, value }) => (
-    <text x={x + width / 2} y={value >= 0 ? y - 7 : y + height + 16} textAnchor="middle" fontSize="12.5" fontWeight={fuerte ? 800 : 600} fill={fuerte ? '#222' : '#555'} stroke="none" strokeDasharray="none">{met.f(value).replace(' USD', '')}</text>
+    <text x={x + width / 2} y={value >= 0 ? y - 7 : y + height + 16} textAnchor="middle" fontSize="12.5" fontWeight={fuerte ? 800 : 600} fill={fuerte ? '#5b6b63' : '#606060'} stroke="none" strokeDasharray="none">{met.f(value).replace(' USD', '')}</text>
   )
   const tip =({ active, payload }) => {
     const d = active && payload?.length ? payload[0].payload : null
@@ -1133,20 +1059,20 @@ function GrafEscenarios({ R, huecos, mets }) {
       <div className="grid gap-4 items-start" style={{ gridTemplateColumns: 'minmax(0,1.35fr) minmax(0,1fr)' }}>
         <Tarjeta className="px-5 py-4">
           <h3 className="text-[17px] font-bold">¿Aguanta cada plan si la demanda sale mal?</h3>
-          <p className="text-[12.5px] text-muted">Cada plan tiene dos barras: la <b>sólida</b> es el escenario esperado (media de los tres) y la <b>clara</b>, el peor. Cuanto menos baje la barra clara, más robusto es el plan. Pulsa un plan para ver su detalle.</p>
+          <p className="text-[12.5px] text-muted">Cada plan tiene dos barras: la <b>sólida</b> es el escenario esperado (media de los tres) y la <b>clara</b>, el peor. Cuanto menos baje la barra clara, más robusto es el plan.</p>
           {metsOk.length > 1 && <div className="my-2.5"><Segmentado valor={met.id} onChange={setMetId} opciones={metsOk.map((m) => ({ valor: m.id, texto: m.texto }))} /></div>}
           <div style={{ height: 420 }} role="img" aria-label="Resultado de cada plan en el escenario esperado y en el peor">
             <ResponsiveContainer>
               <BarChart data={datos} margin={{ top: 24, right: 12, bottom: 4, left: 8 }} barCategoryGap="28%" barGap={4}
                 onClick={(st) => { const L = st?.activePayload?.[0]?.payload?.L; if (L) alternar(L) }}
                 onMouseMove={(st) => setHov(st?.activePayload?.[0]?.payload?.L ?? null)} onMouseLeave={() => setHov(null)}>
-                <CartesianGrid stroke="#EEEEEE" vertical={false} />
-                <ReferenceArea y1={0} y2={y1} fill="#2E9E5B" fillOpacity={0.05} stroke="none" label={{ value: '▲ Mejor que no hacer nada', position: 'insideTopLeft', fontSize: 12, fontWeight: 600, fill: '#2E7D4F' }} />
-                <ReferenceArea y1={y0} y2={0} fill="#fff" fillOpacity={0} stroke="none" label={{ value: '▼ Peor que no hacer nada', position: 'insideBottomLeft', fontSize: 12, fontWeight: 600, fill: '#8A8A8A' }} />
-                <XAxis dataKey="plan" tick={{ fontSize: 14, fontWeight: 700 }} stroke="#AFAFAF" />
-                <YAxis ticks={yt} domain={[y0, y1]} allowDataOverflow width={60} tick={{ fontSize: 12, fill: '#6B6B6B' }} stroke="#AFAFAF" tickFormatter={(v) => num(v, met.d || 0)}
-                  label={{ value: '↑ ' + met.eje, angle: -90, position: 'insideLeft', offset: -2, fontSize: 12.5, fill: '#6B6B6B', style: { textAnchor: 'middle' } }} />
-                <ReferenceLine y={0} stroke="#444" strokeWidth={1.5} label={{ value: 'no hacer nada', position: 'right', fontSize: 11.5, fontWeight: 600, fill: '#444' }} />
+                <CartesianGrid stroke="#eef4ef" vertical={false} />
+                <ReferenceArea y1={0} y2={y1} fill="#5b6b63" fillOpacity={0.05} stroke="none" label={{ value: '▲ Mejor que no hacer nada', position: 'insideTopLeft', fontSize: 12, fontWeight: 600, fill: '#5b6b63' }} />
+                <ReferenceArea y1={y0} y2={0} fill="#ffffff" fillOpacity={0} stroke="none" label={{ value: '▼ Peor que no hacer nada', position: 'insideBottomLeft', fontSize: 12, fontWeight: 600, fill: '#9fb2a6' }} />
+                <XAxis dataKey="plan" tick={{ fontSize: 14, fontWeight: 700 }} stroke="#9fb2a6" />
+                <YAxis ticks={yt} domain={[y0, y1]} allowDataOverflow width={60} tick={{ fontSize: 12, fill: '#5b6b63' }} stroke="#9fb2a6" tickFormatter={(v) => num(v, met.d || 0)}
+                  label={{ value: '↑ ' + met.eje, angle: -90, position: 'insideLeft', offset: -2, fontSize: 12.5, fill: '#5b6b63', style: { textAnchor: 'middle' } }} />
+                <ReferenceLine y={0} stroke="#33634d" strokeWidth={1.5} label={{ value: 'no hacer nada', position: 'right', fontSize: 11.5, fontWeight: 600, fill: '#33634d' }} />
                 <Tooltip content={tip} cursor={{ fill: 'rgba(0,0,0,.05)' }} />
                 <Bar dataKey="E" radius={[4, 4, 4, 4]} isAnimationActive={false}>
                   {datos.map((d, i) => <Cell key={d.L} fill={info.planes[i].h.color} fillOpacity={dim(d.L)} />)}
@@ -1301,7 +1227,7 @@ function MinutosLibres({ R, huecos, onAmpliar }) {
         <h3 className="text-[17px] font-bold">Minutos libres de cada camión</h3>
         <p className="text-[12.5px] text-muted mb-2">Cada barra es la noche del camión (360 min): en color, el tiempo que trabaja; en gris, el que le sobra. Más gris significa más margen para añadir tareas o absorber imprevistos.</p>
         <div className="flex items-center gap-4 mb-3 flex-wrap"><LeyendaPlanes huecos={huecos} />
-          <span className="inline-flex items-center gap-1.5 text-[12px] text-muted"><span className="inline-block h-3.5 border-l-2 border-dashed border-ink" aria-hidden="true" />Margen mínimo: {MARGEN_MIN} min libres</span>
+          <span className="inline-flex items-center gap-1.5 text-[12px] text-muted"><span className="inline-block h-3.5 border-l-2 border-dashed border-brand" aria-hidden="true" />Margen mínimo: {MARGEN_MIN} min libres</span>
         </div>
         <div className="space-y-4">
           {cam.map((x) => (
@@ -1313,7 +1239,7 @@ function MinutosLibres({ R, huecos, onAmpliar }) {
                     <Insignia letra={p.h.letra} size={20} />
                     <div className="relative h-[18px] flex-1 rounded-full bg-surface-2 overflow-hidden" role="img" aria-label={`Plan ${p.h.letra}, camión ${x.c}: ${p.usados} minutos usados y ${p.libres} libres`}>
                       <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: (p.usados / MIN) * 100 + '%', background: p.h.color }} />
-                      <div className="absolute inset-y-0 border-l-2 border-dashed border-ink/60" style={{ left: xMargen + '%' }} />
+                      <div className="absolute inset-y-0 border-l-2 border-dashed border-brand/60" style={{ left: xMargen + '%' }} />
                     </div>
                     <div className="w-[190px] text-[12.5px] shrink-0 whitespace-nowrap">
                       {p.vacio ? <span className="text-muted">Sin tareas · {MIN} libres</span> : <><b className={p.justo ? 'text-negative' : ''}>{p.libres} libres</b><span className="text-muted"> · {p.usados} usados</span>{p.justo && <span className="text-negative font-semibold"> · justo</span>}</>}
@@ -1339,7 +1265,7 @@ function MinutosLibres({ R, huecos, onAmpliar }) {
                 {num(r.usados)} min de trabajo en total.{' '}
                 {r.ajustado ? <>El más ajustado es el <b className="text-ink">camión {r.ajustado.c}</b> con {r.ajustado.libres} min libres{r.nJustos ? <span className="text-negative font-semibold"> (por debajo del margen mínimo)</span> : ''}.</> : 'Ningún camión trabaja.'}
               </div>
-              {onAmpliar && <button type="button" onClick={() => onAmpliar(r.h.i)} className="mt-2.5 inline-flex items-center gap-1.5 rounded-full h-9 px-4 text-[13px] font-semibold border border-border bg-white hover:border-accent transition-colors">Ampliar este plan <IconFlecha size={14} /></button>}
+              {onAmpliar && <button type="button" onClick={() => onAmpliar(r.h.i)} className="mt-2.5 inline-flex items-center gap-1.5 rounded-full h-9 px-4 text-[13px] font-semibold border border-border bg-white hover:border-accent transition-colors">Ampliar este plan</button>}
             </div>
           ))}
         </div>
@@ -1365,7 +1291,7 @@ function DetallePlan({ R, huecos }) {
                     <span className="font-semibold">Camión {c}</span><span className="ml-auto text-muted">{num(MIN - p.minutos)} min libres</span>
                   </div>
                   <div className="h-2 rounded-full bg-surface-2 mt-1.5 overflow-hidden flex" role="progressbar" aria-valuemin={0} aria-valuemax={MIN} aria-valuenow={p.minutos} aria-label={`Camión ${c}: ${num(p.minutos)} de ${MIN} minutos`}>
-                    {p.tareas.map((t, i) => <div key={i} style={{ width: ((t.fin - t.inicio) / MIN) * 100 + '%', background: h.color, opacity: i % 2 ? 0.65 : 1, borderRight: '2px solid #fff' }} />)}
+                    {p.tareas.map((t, i) => <div key={i} style={{ width: ((t.fin - t.inicio) / MIN) * 100 + '%', background: h.color, opacity: i % 2 ? 0.65 : 1, borderRight: '2px solid #ffffff' }} />)}
                   </div>
                   <div className="text-[12.5px] text-muted mt-1">{p.tareas.length ? p.tareas.map((t) => `${resumenTarea(t.tarea).replace(/Norte-Centro/g, 'N-Centro')} (${num(t.fin - t.inicio)} min)`).join(' · ') : 'sin tareas'}</div>
                 </div>
@@ -1383,7 +1309,7 @@ const KPI_FLOTA = {
   bajos: { titulo: 'Bajos sin cambiar por plan', sub: 'Patinetes con la batería baja que siguen en la calle al acabar la noche. Menos es mejor.', get: (b) => b.bajos_sin_cambiar, u: 'bajos', baja: true },
   reserva: { titulo: 'Reserva del taller por plan', sub: 'Patinetes cargados que quedan en el taller al acabar la noche. Más es mejor.', get: (b) => b.reserva_taller, u: 'en reserva', baja: false },
 }
-const GRIS_NADA = '#BDBDBD'
+const GRIS_NADA = '#9fb2a6'
 
 function GrafKpiPlanes({ R, huecos, k }) {
   const C = KPI_FLOTA[k]
@@ -1401,14 +1327,14 @@ function GrafKpiPlanes({ R, huecos, k }) {
         <div style={{ height: 380 }} role="img" aria-label={C.titulo}>
           <ResponsiveContainer>
             <BarChart data={datos} margin={{ top: 24, right: 12, left: 0, bottom: 4 }}>
-              <CartesianGrid vertical={false} stroke="#EEE" />
-              <XAxis dataKey="n" tickLine={false} axisLine={{ stroke: '#CCC' }} tick={{ fontSize: 13, fill: '#222' }} />
-              <YAxis domain={[yt[0], yt[yt.length - 1]]} ticks={yt} tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: '#666' }} width={44} />
-              <ReferenceLine y={nada} stroke="#999" strokeDasharray="5 4" />
+              <CartesianGrid vertical={false} stroke="#eef4ef" />
+              <XAxis dataKey="n" tickLine={false} axisLine={{ stroke: '#d3ddd5' }} tick={{ fontSize: 13, fill: '#5b6b63' }} />
+              <YAxis domain={[yt[0], yt[yt.length - 1]]} ticks={yt} tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: '#5b6b63' }} width={44} />
+              <ReferenceLine y={nada} stroke="#9b9b9b" strokeDasharray="5 4" />
               <Tooltip cursor={{ fill: 'rgba(0,0,0,.04)' }} formatter={(v) => [`${num(v)} ${C.u}`, '']} separator="" />
               <Bar dataKey="v" radius={[6, 6, 0, 0]} isAnimationActive={false} maxBarSize={90}>
                 {datos.map((d, i) => <Cell key={i} fill={d.c} />)}
-                <LabelList dataKey="v" position="top" formatter={(v) => num(v)} style={{ fontSize: 13, fontWeight: 700, fill: '#222' }} />
+                <LabelList dataKey="v" position="top" formatter={(v) => num(v)} style={{ fontSize: 13, fontWeight: 700, fill: '#5b6b63' }} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
@@ -1451,9 +1377,9 @@ function GrafKpiZonas({ R, huecos, estado, clave }) {
         <div style={{ height: 380 }} role="img" aria-label={titulo}>
           <ResponsiveContainer>
             <BarChart data={datos} margin={{ top: 12, right: 12, left: 0, bottom: 4 }} barGap={3}>
-              <CartesianGrid vertical={false} stroke="#EEE" />
-              <XAxis dataKey="zona" tickLine={false} axisLine={{ stroke: '#CCC' }} tick={{ fontSize: 13, fill: '#222' }} />
-              <YAxis domain={[yt[0], yt[yt.length - 1]]} ticks={yt} tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: '#666' }} width={44} />
+              <CartesianGrid vertical={false} stroke="#eef4ef" />
+              <XAxis dataKey="zona" tickLine={false} axisLine={{ stroke: '#d3ddd5' }} tick={{ fontSize: 13, fill: '#5b6b63' }} />
+              <YAxis domain={[yt[0], yt[yt.length - 1]]} ticks={yt} tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: '#5b6b63' }} width={44} />
               <Tooltip cursor={{ fill: 'rgba(0,0,0,.04)' }} />
               <Bar dataKey="nada" name="No hacer nada" fill={GRIS_NADA} radius={[4, 4, 0, 0]} isAnimationActive={false} />
               {hs.map((h) => <Bar key={h.letra} dataKey={h.letra} name={`Plan ${h.letra}`} fill={h.color} radius={[4, 4, 0, 0]} isAnimationActive={false} />)}
@@ -1495,13 +1421,13 @@ function Cobertura({ R, huecos, estado }) {
   }))
   const ratios = filas.flatMap((f) => f.planes.map((p) => p.r))
   const rmin = Math.min(...ratios), rmax = Math.max(...ratios)
-  const fondo = (r) => mezcla('#FDE3D6', '#D8F0E0', rmax > rmin ? (r - rmin) / (rmax - rmin) : 1)
+  const fondo = (r) => mezcla('#eef4ef', '#c2c2c2', rmax > rmin ? (r - rmin) / (rmax - rmin) : 1)
   const debil = hs.map((_, k) => filas.reduce((a, f) => (f.planes[k].r < a.planes[k].r ? f : a), filas[0]))
   return (
     <div className="space-y-4">
       <Tarjeta className="px-5 py-4">
         <h3 className="text-[17px] font-bold">Cobertura de la demanda de mañana</h3>
-        <p className="text-[12.5px] text-muted mb-3">Patinetes cargados que deja cada plan en cada zona al terminar la noche, frente a los viajes que se esperan allí mañana. Cuanto más verde, más protegida está la zona.</p>
+        <p className="text-[12.5px] text-muted mb-3">Patinetes cargados que deja cada plan en cada zona al terminar la noche, frente a los viajes que se esperan allí mañana. Cuanto más oscura la casilla, más protegida está la zona.</p>
         <table className="w-full text-[14px] border-collapse" aria-label="Cobertura de la demanda por zona y plan">
           <thead className="bg-surface">
             <tr>
@@ -1650,7 +1576,7 @@ function BotonesExportar({ R, huecos, estado }) {
 export const VISTAS = {
   mapas: {
     titulo: 'Comparar mapas', miga: 'Mapas', ayuda: 'Cambia de formato para ver los planes de otra forma.',
-    formatos: [{ valor: 'lado', texto: 'Lado a lado' }, { valor: 'calor', texto: 'Calor: viajes perdidos' }, { valor: 'dif', texto: 'Diferencias' }, { valor: 'flujos', texto: 'Flujos' }],
+    formatos: [{ valor: 'calor', texto: 'Calor: viajes perdidos' }, { valor: 'dif', texto: 'Diferencias' }],
     usaModo: (f) => f === 'calor' || f === 'dif',
   },
   datos: {
@@ -1721,67 +1647,169 @@ export function VistaInterior({ vista, R, huecos, mapa, limites, estado, onAmpli
   )
 }
 
-// ---------------------------------------------------------------- vista principal: los 4 botones
-function MiniTabla({ R, huecos }) {
-  const filas = [['Beneficio', 'beneficio', (b) => b.esperado.beneficio3, 0], ['Perdidos', 'perdidos', (b) => b.esperado.perdidos, 0], ['Coste', 'coste', (b) => b.esperado.coste, 0]]
+// ---------------------------------------------------------------- vista principal: el resumen de las 4 comparaciones
+// Cada panel muestra lo más relevante de su comparación para poder sacar una conclusión sin entrar;
+// "Explorar más" abre el resto de formatos. No hay veredictos: solo datos frente a no hacer nada.
+
+// Mapas: cómo cambian los viajes perdidos de cada zona con cada plan (frente a no hacer nada)
+function ResumenMapas({ R, huecos, mapa }) {
+  const p0 = R.nada.esperado.perdidos_zona
+  const maxDif = Math.max(...R.rutas.flatMap((r) => r.esperado.perdidos_zona.map((v, i) => Math.abs(v - p0[i]))), 1)
   return (
-    <div className="grid gap-x-2 gap-y-1.5 text-[12px] font-semibold items-center" style={{ gridTemplateColumns: `1.2fr repeat(${huecos.length}, 1fr)` }}>
-      <span />{huecos.map((h) => <span key={h.i} className="text-right" style={{ color: h.color }}>{h.letra}</span>)}
-      {filas.map(([n, met, get]) => (
-        <React.Fragment key={n}>
-          <span>{n}</span>
-          {R.rutas.map((r, k) => { const d = get(r) - get(R.nada); return <span key={k} className={`text-right ${claseVar(met, d)}`}>{sgn(d)}</span> })}
-        </React.Fragment>
-      ))}
+    <div>
+      <div className={`grid gap-3 ${huecos.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+        {huecos.map((h, k) => {
+          const pz = R.rutas[k].esperado.perdidos_zona
+          return (
+            <div key={h.i} className="min-w-0">
+              <div className="flex items-center gap-1.5 mb-1.5 text-[13px] font-semibold"><Insignia letra={h.letra} size={20} />
+                <span className="ml-auto text-muted font-medium">{sgn(R.rutas[k].esperado.perdidos - R.nada.esperado.perdidos)} perdidos</span></div>
+              <MinimapaPlan mapa={mapa} ruta={h.p.ruta} color={h.color} detalle sinFlechas
+                relleno={Object.fromEntries(ZONAS.map((z, i) => [z, colorDif(pz[i] - p0[i], maxDif)]))}
+                valores={Object.fromEntries(ZONAS.map((z, i) => [z, sgn(pz[i] - p0[i])]))}
+                className="w-full h-[250px]" titulo={`Viajes perdidos por zona con el plan ${h.letra}`} />
+            </div>
+          )
+        })}
+      </div>
+      <Leyenda ini="Menos perdidos" fin="Más" grad="linear-gradient(90deg,#2f9e77,#eef4ef,#e07a5f)" texto="Viajes perdidos en 3 días frente a no hacer nada." />
     </div>
   )
 }
 
-function MiniCamiones({ R, huecos }) {
+// Datos: los indicadores clave de cada plan, con su variación frente a no hacer nada
+function ResumenDatos({ R, huecos }) {
+  const filas = FILAS.filter((f) => ['beneficio3', 'perdidos', 'demanda', 'coste'].includes(f.id))
   return (
-    <div className="space-y-2 mt-1">
-      {[1, 2, 3, 4].map((c) => (
-        <div key={c} className="space-y-0.5">
+    <table className="w-full text-[14px] border-collapse" aria-label="Indicadores clave frente a no hacer nada (escenario esperado)">
+      <thead className="bg-surface">
+        <tr>
+          <th scope="col" className="text-left font-semibold px-3 py-2 text-[13px]">Escenario esperado</th>
+          <th scope="col" className="text-right font-semibold px-3 text-[13px] text-muted">No hacer nada</th>
           {huecos.map((h, k) => (
-            <div key={h.i} className="relative h-[7px] rounded-full bg-white overflow-hidden">
-              {R.rutas[k].plan[String(c)].tareas.map((t, i) => <div key={i} className="absolute top-0 h-full" style={{ left: (t.inicio / MIN) * 100 + '%', width: ((t.fin - t.inicio) / MIN) * 100 + '%', background: h.color, opacity: i % 2 ? 0.7 : 1 }} />)}
-            </div>
+            <th key={h.i} scope="col" className="text-right font-semibold px-3 text-[13px]">
+              <span className="inline-flex items-center gap-1.5">{(R.rutas[k].avisos || []).length > 0 && <span className="text-warning-ink inline-flex" title={'Incumple un límite: ' + R.rutas[k].avisos.join(' · ')} role="img" aria-label="Incumple un límite"><IconAviso size={14} /></span>}<Insignia letra={h.letra} size={20} /></span>
+            </th>
           ))}
-        </div>
-      ))}
+        </tr>
+      </thead>
+      <tbody>
+        {filas.map((f) => {
+          const v0 = f.get(R.nada, 'esperado')
+          return (
+            <tr key={f.id} className="border-b border-border last:border-0">
+              <th scope="row" className="text-left px-3 py-2.5 font-semibold">{f.nombre}</th>
+              <td className="text-right px-3 text-muted whitespace-nowrap">{num(v0, f.d)}{f.u ? ' ' + f.u : ''}</td>
+              {R.rutas.map((r, k) => {
+                const v = f.get(r, 'esperado'), dif = v - v0
+                return (
+                  <td key={k} className="text-right px-3 py-1.5 leading-tight whitespace-nowrap">
+                    <div className="font-semibold">{num(v, f.d)}{f.u ? ' ' + f.u : ''}</div>
+                    <div className={`text-[12.5px] font-semibold ${claseVar(f.met, dif)}`}>{sgn(dif, f.d)}{f.du ? ' ' + f.du : f.u ? ' ' + f.u : ''}</div>
+                  </td>
+                )
+              })}
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
+  )
+}
+
+// Gráficos: beneficio a 3 días frente a no hacer nada, en el escenario esperado y en el peor (el riesgo de cada plan)
+function ResumenGraficos({ R, huecos }) {
+  const datos = huecos.map((h, k) => ({ h, e: R.rutas[k].esperado.beneficio3 - R.nada.esperado.beneficio3, p: R.rutas[k].peor.beneficio3 - R.nada.peor.beneficio3 }))
+  const max = Math.max(...datos.flatMap((d) => [Math.abs(d.e), Math.abs(d.p)]), 1)
+  const barra = (v, h, clara) => {
+    const w = (Math.abs(v) / max) * 50
+    return (
+      <div className="relative h-[18px]">
+        <div className="absolute top-[-6px] bottom-[-6px] left-1/2 border-l border-dashed border-brand/50" aria-hidden="true" />
+        <div className="absolute top-0 h-full rounded-[3px]" style={{ left: v >= 0 ? '50%' : `${50 - w}%`, width: `${w}%`, background: h.color, opacity: clara ? 0.38 : 1 }} />
+      </div>
+    )
+  }
+  return (
+    <div>
+      <div className="space-y-4">
+        {datos.map(({ h, e, p }) => (
+          <div key={h.i} className="grid items-center gap-x-3 gap-y-1.5" style={{ gridTemplateColumns: '28px minmax(0,1fr) 96px' }}>
+            <span className="row-span-2"><Insignia letra={h.letra} size={24} /></span>
+            {barra(e, h, false)}<span className={`text-right text-[13px] font-semibold whitespace-nowrap ${claseVar('beneficio', e)}`}>{sgn(e)} USD</span>
+            {barra(p, h, true)}<span className={`text-right text-[12.5px] whitespace-nowrap ${claseVar('beneficio', p)}`}>{sgn(p)} USD</span>
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-muted mt-4">
+        <span className="inline-flex items-center gap-1.5"><i className="inline-block w-4 h-2.5 rounded-sm bg-brand" />Escenario esperado</span>
+        <span className="inline-flex items-center gap-1.5"><i className="inline-block w-4 h-2.5 rounded-sm bg-brand/40" />Peor escenario</span>
+        <span>Beneficio en 3 días frente a no hacer nada (línea discontinua).</span>
+      </div>
+    </div>
+  )
+}
+
+// Camiones y tareas: cuánto trabajo pide cada plan y su cronograma (una fila por camión)
+function ResumenCamiones({ R, huecos }) {
+  return (
+    <div className="space-y-4">
+      {huecos.map((h, k) => {
+        const plan = R.rutas[k].plan
+        const mins = [1, 2, 3, 4].map((c) => plan[String(c)].minutos)
+        const usados = mins.filter((m) => m > 0).length
+        const tareas = [1, 2, 3, 4].reduce((s, c) => s + plan[String(c)].tareas.length, 0)
+        return (
+          <div key={h.i} className="grid gap-3 items-center" style={{ gridTemplateColumns: '260px minmax(0,1fr)' }}>
+            <div className="flex items-center gap-2 min-w-0">
+              <Insignia letra={h.letra} size={24} />
+              <div className="text-[13px] leading-tight">
+                <div className="font-semibold">{tareas} {tareas === 1 ? 'tarea' : 'tareas'} · {usados} de 4 camiones</div>
+                <div className="text-muted">{num(R.rutas[k].minutos)} min · margen mínimo {num(MIN - Math.max(...mins))} min</div>
+              </div>
+            </div>
+            <div className="space-y-[3px]" aria-hidden="true">
+              {[1, 2, 3, 4].map((c) => (
+                <div key={c} className="relative h-[7px] rounded-full bg-surface-2 overflow-hidden">
+                  {plan[String(c)].tareas.map((t, i) => <div key={i} className="absolute top-0 h-full" style={{ left: (t.inicio / MIN) * 100 + '%', width: ((t.fin - t.inicio) / MIN) * 100 + '%', background: h.color, opacity: i % 2 ? 0.7 : 1 }} />)}
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      })}
+      <Pie>Cada barra es la noche de un camión (360 min); en color, el tiempo que trabaja. Margen mínimo: minutos libres del camión más cargado.</Pie>
     </div>
   )
 }
 
 export function Hub({ R, huecos, mapa, abrir }) {
-  const per = R.nada.esperado.perdidos_zona
-  const maxPer = Math.max(...per, ...R.rutas.flatMap((r) => r.esperado.perdidos_zona), 1)
-  const h0 = huecos.reduce((a, h, k) => (R.rutas[k].esperado.perdidos < R.rutas[a].esperado.perdidos ? k : a), 0)
-  const relleno = Object.fromEntries(ZONAS.map((z, i) => [z, colorCalor(R.rutas[h0].esperado.perdidos_zona[i], maxPer)]))
-  const OPCIONES = [
-    { id: 'mapas', desc: 'Dónde actúa cada plan y cómo queda cada zona.', miniatura: <MinimapaPlan mapa={mapa} ruta={huecos[h0].p.ruta} color={huecos[h0].color} relleno={relleno} sinFlechas className="w-full h-[150px]" titulo="Vista previa: mapa de calor" /> },
-    { id: 'datos', desc: 'Los números exactos de cada plan y los límites que cumple.', miniatura: <MiniTabla R={R} huecos={huecos} /> },
-    { id: 'graficos', desc: 'El perfil de cada plan, su evolución y su riesgo.', miniatura: <div className="h-[150px]" aria-hidden="true"><GrafRadar R={R} huecos={huecos} modo="esperado" pequeno /></div> },
-    { id: 'camiones', desc: 'Cómo se ejecuta cada plan: qué hace cada camión y en qué se diferencian.', miniatura: <MiniCamiones R={R} huecos={huecos} /> },
+  const PANELES = [
+    { id: 'mapas', desc: 'Cómo cambian los viajes perdidos de cada zona con cada plan.', contenido: <ResumenMapas R={R} huecos={huecos} mapa={mapa} /> },
+    { id: 'datos', desc: 'Los indicadores clave de cada plan frente a no hacer nada.', contenido: <ResumenDatos R={R} huecos={huecos} /> },
+    { id: 'graficos', desc: 'Lo que gana cada plan si la demanda es la esperada y si sale la peor.', contenido: <ResumenGraficos R={R} huecos={huecos} /> },
+    { id: 'camiones', desc: 'Cuánto trabajo pide cada plan y cómo se reparte en la noche.', contenido: <ResumenCamiones R={R} huecos={huecos} /> },
   ]
   return (
     <div>
-      <h2 className="text-[22px] font-bold">¿Cómo quieres compararlos?</h2>
-      <p className="text-[13.5px] text-muted mb-3">Elige un tipo de comparación. Dentro podrás cambiar de formato.</p>
-      <div className="grid grid-cols-2 gap-4">
-        {OPCIONES.map((o) => {
+      <h2 className="text-[22px] font-bold mb-3">Los planes, de un vistazo</h2>
+      <div className="grid grid-cols-2 gap-4 items-start">
+        {PANELES.map((o) => {
           const v = VISTAS[o.id]
           return (
-            <button key={o.id} onClick={() => abrir(o.id)} aria-label={`${v.titulo}: ${v.formatos.map((x) => x.texto).join(', ')}`}
-              className="group text-left bg-white border-[1.5px] border-border hover:border-accent rounded-2xl px-6 py-5 grid items-center gap-5 transition-colors min-h-[210px]" style={{ gridTemplateColumns: 'minmax(0,1fr) 270px' }}>
-              <div>
-                <h3 className="text-[21px] font-bold mb-1">{v.titulo}</h3>
-                <p className="text-[13.5px] text-muted mb-3 leading-snug">{o.desc}</p>
-                <div className="flex flex-wrap gap-1.5 mb-4">{v.formatos.map((x) => <span key={x.valor} className="bg-surface-2 rounded-full px-2.5 py-1 text-[12px] font-semibold">{x.texto}</span>)}</div>
-                <span className="inline-flex items-center gap-2 bg-cta text-white rounded-full h-10 px-5 text-[13px] font-semibold">Abrir <IconFlecha size={16} /></span>
+            <section key={o.id} className="panel rounded-2xl px-6 py-5 flex flex-col" aria-labelledby={`panel-${o.id}`}>
+              <div className="flex items-start gap-4 mb-4">
+                <div className="min-w-0">
+                  <h3 id={`panel-${o.id}`} className="text-[19px] font-bold leading-tight">{v.titulo}</h3>
+                  <p className="text-[13.5px] text-muted mt-0.5">{o.desc}</p>
+                </div>
+                <button onClick={() => abrir(o.id)} className="ml-auto shrink-0 inline-flex items-center gap-2 border border-border-strong bg-white text-ink rounded-full h-10 px-5 text-[13px] font-semibold hover:border-brand hover:bg-surface transition-colors">
+                  Explorar más
+                </button>
               </div>
-              <div className="bg-surface rounded-xl p-3 h-[170px] flex flex-col justify-center overflow-hidden" aria-hidden="true">{o.miniatura}</div>
-            </button>
+              {o.contenido}
+              <p className="text-[12.5px] text-muted mt-4 pt-3 border-t border-border">Dentro: {v.formatos.map((x) => x.texto).join(' · ')}</p>
+            </section>
           )
         })}
       </div>

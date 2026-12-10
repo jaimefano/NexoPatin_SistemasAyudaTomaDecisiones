@@ -26,11 +26,11 @@ export default function Perfil({ estado, etiqueta, ir, usuario, salir }) {
 
   return (
     <div className="max-w-[900px]">
-      <Cabecera titulo="Perfil" miga={[{ texto: 'Planificación', onClick: () => ir('/opciones') }, { texto: 'Perfil' }]}
-        extra={<Boton onClick={() => ir('/opciones')}><IconAtras size={18} /> Volver</Boton>} />
+      <Cabecera titulo="Perfil"
+        extra={<Boton onClick={() => ir('/inicio')}><IconAtras size={18} /> Volver al portal</Boton>} />
       <Tarjeta className="p-6 mb-4">
         <div className="flex items-center gap-4 mb-4">
-          <span className="w-16 h-16 rounded-full bg-ink text-white inline-flex items-center justify-center text-[22px] font-bold shrink-0" aria-hidden="true">{iniciales}</span>
+          <span className="w-16 h-16 rounded-full bg-brand text-white inline-flex items-center justify-center text-[22px] font-bold shrink-0" aria-hidden="true">{iniciales}</span>
           <div className="min-w-0">
             <h2 className="text-[22px] font-bold leading-tight truncate">{usuario.nombre}</h2>
             <p className="text-[14px] text-muted truncate">{ROLES[usuario.rol] || usuario.rol}</p>
@@ -57,7 +57,7 @@ export default function Perfil({ estado, etiqueta, ir, usuario, salir }) {
               <tbody>
                 {historial.map((p) => (
                   <tr key={p.fecha_noche} className="border-b border-border last:border-0">
-                    <td className="px-3 py-2.5 font-semibold whitespace-nowrap">{fechaLarga(p.fecha_noche)}{p.fecha_noche === estado.fecha && <span className="ml-2 text-[12px] font-semibold text-cta-ink">hoy</span>}</td>
+                    <td className="px-3 py-2.5 font-semibold whitespace-nowrap">{fechaLarga(p.fecha_noche)}{p.fecha_noche === estado.fecha && <span className="ml-2 text-[12px] font-semibold text-ink">hoy</span>}</td>
                     <td className="px-3">{p.etiqueta}</td>
                     <td className="px-3 text-muted whitespace-nowrap">{horaDe(p.confirmado_el)} · {p.confirmado_por}</td>
                     <td className="px-3 text-right whitespace-nowrap">{num(p.kpis.esperado.beneficio3)} USD</td>

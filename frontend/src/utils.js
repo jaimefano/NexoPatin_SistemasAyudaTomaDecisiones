@@ -1,5 +1,5 @@
 export const ZONAS = ['Centro', 'Norte-Centro', 'Norte', 'Oeste', 'Sur']
-export const COLOR_CAMION = { 1: '#E8590C', 2: '#000000', 3: '#11A5A5', 4: '#7356BF' }
+export const COLOR_CAMION = { 1: '#E8590C', 2: '#081D16', 3: '#2F9E77', 4: '#7356BF' }
 
 const nf = (d) => new Intl.NumberFormat('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' })
 export const num = (v, d = 0) => nf(d).format(v)
@@ -61,7 +61,7 @@ export function efectoTarea(t) {
 
 // ---------------- Planes completos (flujo v2) ----------------
 export const LETRAS = ['A', 'B', 'C']
-export const COLOR_PLAN = { A: '#6F4FA8', B: '#A35F17', C: '#B03A78' }   // violeta, bronce, frambuesa
+export const COLOR_PLAN = { A: '#6F4FA8', B: '#A35F17', C: '#B03A78' }   // violeta, ocre y frambuesa: se distinguen entre sí y del verde de acción
 // Color de la letra sobre el color del plan (la C es clara: letra negra)
 export const TEXTO_PLAN = { A: '#FFFFFF', B: '#FFFFFF', C: '#FFFFFF' }
 // nombrePlan(p, indice): con el índice del hueco, los planes propios son "Plan propio A/B/C"

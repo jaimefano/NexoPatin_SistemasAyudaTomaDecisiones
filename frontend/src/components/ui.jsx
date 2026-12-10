@@ -48,7 +48,7 @@ export function useLento(activo, ms = 300) {
 export function Recalculando({ activo }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-[12.5px] text-muted whitespace-nowrap min-w-[1px]" role="status" aria-live="polite">
-      {activo && <><span className="w-3 h-3 rounded-full border-2 border-border-strong border-t-accent animate-spin" aria-hidden="true" />Recalculando…</>}
+      {activo && <><span className="w-3 h-3 rounded-full border-2 border-border-strong border-t-brand animate-spin" aria-hidden="true" />Recalculando…</>}
     </span>
   )
 }
@@ -63,7 +63,8 @@ export function Camion({ n, size = 20 }) {
 export function Boton({ variante = 'secundario', className = '', children, ...p }) {
   const base = 'inline-flex items-center justify-center gap-2 rounded-full font-medium px-5 h-11 whitespace-nowrap transition-colors'
   const v = {
-    primario: 'bg-cta text-white hover:bg-cta-hover disabled:bg-border-strong',
+    // Primario: la acción en la que se tiene que fijar el cliente (Comparar, Decidir, Guardar…), en el verde de foco
+    primario: 'bg-foco text-sobre-foco font-semibold shadow-[0_6px_18px_-8px_rgb(82_183_136/.9)] hover:brightness-110 active:scale-[.98] disabled:bg-border-strong disabled:text-white disabled:shadow-none disabled:brightness-100 disabled:scale-100',
     secundario: 'bg-surface-2 text-ink hover:bg-border',
     borde: 'bg-white text-ink border border-border-strong hover:bg-surface',
   }[variante]
@@ -112,7 +113,7 @@ export function Selector({ etiqueta, valor, opciones, onChange, plano }) {
         <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" className={`transition-transform ${abierto ? 'rotate-180' : ''}`}><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
       {abierto && (
-        <ul role="listbox" aria-label={etiqueta} onMouseLeave={() => setFoco(idx)} className="absolute left-0 top-[calc(100%+6px)] z-50 min-w-full w-max max-h-[320px] overflow-auto bg-white border border-border rounded-2xl shadow-float p-[6px]">
+        <ul role="listbox" aria-label={etiqueta} onMouseLeave={() => setFoco(idx)} className="absolute left-0 top-[calc(100%+6px)] z-50 min-w-full w-max max-h-[320px] overflow-auto panel rounded-2xl shadow-float p-[6px]">
           {/* Relleno azul (color de acento) que se desliza hasta la opción bajo el ratón (o la del teclado) */}
           <div aria-hidden="true" className="absolute left-[6px] right-[6px] h-[36px] rounded-xl bg-accent pointer-events-none transition-transform duration-150 ease-out"
             style={{ top: 6, transform: `translateY(${Math.max(foco, 0) * 36}px)`, opacity: foco >= 0 ? 1 : 0 }} />
@@ -133,26 +134,14 @@ export function Selector({ etiqueta, valor, opciones, onChange, plano }) {
 }
 
 export const Tarjeta = ({ className = '', children, ...p }) => (
-  <div className={`bg-white border border-border rounded-2xl ${className}`} {...p}>{children}</div>
+  <div className={`panel rounded-2xl ${className}`} {...p}>{children}</div>
 )
 
 export function Chipvar({ children }) {
-  return <span className="text-cta-ink font-semibold text-[12px]">{children}</span>
+  return <span className="text-ink font-semibold text-[12px]">{children}</span>
 }
 
-export function Migas({ items }) {
-  return (
-    <nav className="text-[14px] flex items-center gap-2 text-white" aria-label="Migas de pan">
-      {items.map((it, i) => (
-        <React.Fragment key={i}>
-          {i > 0 && <span className="text-white/60">›</span>}
-          {it.onClick ? <button className="underline" onClick={it.onClick}>{it.texto}</button> : <span>{it.texto}</span>}
-        </React.Fragment>
-      ))}
-    </nav>
-  )
-}
-
+export const IconInicio = (p) => <Svg {...p}><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-8.5Z" /></Svg>
 export const IconLista = (p) => <Svg {...p}><circle cx="5" cy="7" r="1.4" /><circle cx="5" cy="12" r="1.4" /><circle cx="5" cy="17" r="1.4" /><path d="M10 7h10M10 12h10M10 17h10" /></Svg>
 export const IconColumnas = (p) => <Svg {...p}><rect x="3.5" y="10" width="4" height="10" rx="1" /><rect x="10" y="4" width="4" height="16" rx="1" /><rect x="16.5" y="13" width="4" height="7" rx="1" /></Svg>
 export const IconOk = (p) => <Svg {...p}><path d="m5 12.5 4.5 4.5L19 7.5" /></Svg>
@@ -173,29 +162,29 @@ const PASOS = [
   { id: '/decidir', n: 3, texto: 'Decidir', h: 3 },
 ]
 const POS = { '/opciones': 0, '/plan-propio': 0.5, '/comparar': 1, '/decidir': 2 }
-export function Stepper({ ruta, ir, puedeComparar, puedeDecidir, hechos }) {
-  const pos = POS[ruta] ?? 0
+export function Stepper({ ruta, ir, puedeComparar, puedeDecidir, hechos, cerrada }) {
+  const pos = POS[ruta] ?? -1
   const enPlan = ruta === '/plan-propio'
   const habilitado = (p) => (p.id === '/comparar' ? puedeComparar : p.id === '/decidir' ? puedeDecidir : true)
-  const linea = (lleno) => <span className={`h-[2px] flex-1 min-w-[8px] rounded-full ${lleno ? 'bg-white' : 'bg-white/30'}`} />
+  const linea = (lleno) => <span className={`h-[2px] flex-1 min-w-[8px] rounded-full ${lleno ? 'bg-brand' : 'bg-border-strong'}`} />
   return (
     <nav aria-label="Progreso">
       <ol className="flex items-center list-none m-0 p-0">
         {PASOS.map((p, i) => {
           const act = i === pos
           const hecho = !!hechos[p.h] && !act
-          const ok = habilitado(p) || hecho
+          const ok = cerrada ? p.id === '/decidir' : (habilitado(p) || hecho)   // con la noche cerrada solo se puede ver la ruta enviada
           const lleno = i === 1 ? pos >= 0.5 : pos >= i
           return (
             <React.Fragment key={p.id}>
               {i > 0 && (i === 1 ? (
                 <li className="flex items-center flex-1 max-w-[190px] mx-1.5">
                   {linea(pos >= 0.5)}
-                  <button onClick={() => ir('/plan-propio')} aria-current={enPlan ? 'step' : undefined}
+                  <button onClick={() => !cerrada && ir('/plan-propio')} disabled={cerrada} aria-current={enPlan ? 'step' : undefined}
                     className={`mx-1 inline-flex items-center gap-1 rounded-full h-[28px] px-2.5 text-[12px] font-medium whitespace-nowrap border border-dashed
-                      ${enPlan ? 'bg-white text-ink border-white' : hechos[1] ? 'bg-transparent text-white border-white' : 'bg-transparent text-white/60 border-white/40 hover:text-white hover:border-white'}`}>
+                      ${enPlan ? 'bg-brand text-white border-brand' : hechos[1] ? 'bg-transparent text-ink border-brand' : 'bg-transparent text-muted border-border-strong hover:text-ink hover:border-brand'}`}>
                     {hechos[1] && !enPlan && <IconOk size={12} strokeWidth={2.8} />}
-                    Plan propio <span className={enPlan ? 'text-ink/60' : 'text-white/60'}>· opcional</span>
+                    Plan propio <span className={enPlan ? 'text-white/70' : 'text-muted'}>· opcional</span>
                   </button>
                   {linea(pos >= 1)}
                 </li>
@@ -205,8 +194,8 @@ export function Stepper({ ruta, ir, puedeComparar, puedeDecidir, hechos }) {
               <li>
                 <button onClick={() => ok && ir(p.id)} aria-current={act ? 'step' : undefined} disabled={!ok && !act}
                   className={`inline-flex items-center gap-2 rounded-full h-[38px] pl-1.5 pr-4 text-[13.5px] font-semibold whitespace-nowrap
-                    ${act ? 'bg-white text-ink' : hecho ? 'border border-white text-white hover:bg-white/15' : 'bg-white/15 text-white/60 disabled:cursor-default'}`}>
-                  <span className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-[12px] ${act ? 'bg-ink text-white' : hecho ? 'bg-white text-ink' : 'bg-white/20 text-white/70'}`}>
+                    ${act ? 'bg-brand text-white' : hecho ? 'border border-brand text-ink hover:bg-surface-2' : 'bg-surface-2 text-muted disabled:cursor-default'}`}>
+                  <span className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-[12px] ${act ? 'bg-white text-ink' : hecho ? 'bg-brand text-white' : 'bg-border text-muted'}`}>
                     {hecho ? <IconOk size={14} strokeWidth={2.6} /> : p.n}
                   </span>
                   {p.texto}
@@ -221,22 +210,26 @@ export function Stepper({ ruta, ir, puedeComparar, puedeDecidir, hechos }) {
   )
 }
 
-// Cabecera común: marca, miga de pan, título (con contador), etiqueta de la noche y barra de pasos
-export function Cabecera({ titulo, contador, extra, miga, etiqueta, pasos }) {
+// Título de cada pantalla (en el cuerpo, bajo la barra superior): título, contador, noche y extras
+export function Cabecera({ titulo, contador, extra, etiqueta, subtitulo }) {
   return (
-    <header className="mb-4 bg-ink text-white rounded-2xl px-6 py-4">
-      <div className="flex items-center gap-4 mb-2">
-        <Logo className="text-[21px]" /><span className="text-white/40 text-[22px] font-light">|</span>
-        <Migas items={miga} />
+    <div className="mb-5">
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-[32px] font-bold leading-tight tracking-[-0.01em] whitespace-nowrap">{titulo}{contador != null && <span className="font-normal text-muted"> ({contador})</span>}</h1>
+        {extra}
+        {etiqueta && <span className="ml-auto bg-surface-2 text-ink rounded-full px-3.5 py-1.5 text-[13px] font-medium whitespace-nowrap">{etiqueta}</span>}
       </div>
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <h1 className="text-[34px] font-bold leading-tight whitespace-nowrap">{titulo}{contador != null && <span className="font-normal text-white/60"> ({contador})</span>}</h1>
-          {etiqueta && <span className="bg-white/15 text-white rounded-full px-3.5 py-1.5 text-[13px] font-medium whitespace-nowrap">{etiqueta}</span>}
-          {extra}
-        </div>
-        {pasos}
-      </div>
-    </header>
+      {subtitulo && <div className="mt-2 grid gap-1 text-[14px] text-muted">{subtitulo}</div>}
+    </div>
+  )
+}
+
+// Punto de atención (cian): señala lo que el jefe debe hacer ahora. Solo uno por pantalla.
+export function Foco({ className = '' }) {
+  return (
+    <span aria-hidden="true" className={`relative inline-flex h-2.5 w-2.5 shrink-0 ${className}`}>
+      <span className="absolute inset-0 rounded-full bg-foco opacity-60 motion-safe:animate-ping" />
+      <span className="relative h-2.5 w-2.5 rounded-full bg-foco" />
+    </span>
   )
 }

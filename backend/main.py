@@ -36,6 +36,8 @@ ZONA_HORARIA = ZoneInfo("Europe/Madrid")
 COOKIE = "satd_sesion"
 COOKIE_SEGURA = os.environ.get("SATD_COOKIE_SEGURA") == "1"     # "1" cuando se sirve por HTTPS
 PUBLICAS = {"/api/login", "/api/registro", "/api/logout"}
+# Planificar (generar, comparar y enviar rutas) es cosa del jefe: el administrador solo carga la flota y gestiona la web.
+SOLO_JEFE = {"/api/candidatas", "/api/evaluar", "/api/resultado", "/api/planes", "/api/comparar", "/api/kpis_rutas", "/api/confirmar"}
 
 app = FastAPI(title="SATD")
 db.iniciar()
@@ -51,6 +53,8 @@ async def exigir_sesion(request: Request, siguiente):
             return JSONResponse({"detail": "Tu sesión ha caducado o no has iniciado sesión."}, status_code=401)
         if ruta.startswith("/api/admin/") and u["rol"] != "admin":
             return JSONResponse({"detail": "Solo el administrador puede hacer esto."}, status_code=403)
+        if ruta in SOLO_JEFE and u["rol"] == "admin":
+            return JSONResponse({"detail": "El administrador no planifica: solo carga la flota y gestiona la web."}, status_code=403)
         request.state.usuario = u
     return await siguiente(request)
 
@@ -512,10 +516,18 @@ if os.path.isdir(_DIST):
         """Rutas del frontend (/admin, /opciones, /acceso…): si no es un fichero, se sirve index.html (el router las resuelve)."""
         async def get_response(self, path, scope):
             try:
-                return await super().get_response(path, scope)
+                r = await super().get_response(path, scope)
             except _StarletteHTTPException as e:
                 if e.status_code == 404 and not path.startswith("api/"):
-                    return await super().get_response("index.html", scope)
-                raise
+                    r = await super().get_response("index.html", scope)
+                else:
+                    raise
+            # index.html siempre se revalida (así el navegador no se queda con una versión antigua de la web);
+            # los ficheros de assets/ llevan un hash en el nombre y pueden guardarse un año
+            if path.startswith("assets/"):
+                r.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+            else:
+                r.headers["Cache-Control"] = "no-cache"
+            return r
 
     app.mount("/", _Spa(directory=_DIST, html=True), name="frontend")

@@ -3,7 +3,7 @@ import { postCandidatas } from './api.js'
 import { useEvaluacion } from './hooks.js'
 import { useSesion } from './store.jsx'
 import { LETRAS, RUTA_VACIA, ZONAS, claveTarea, nombrePlan, nTareasRuta, num } from './utils.js'
-import { IconDeshacer, IconFlecha, IconChevron, Boton, Cabecera, Insignia, Selector, Tarjeta, Logo } from './components/ui.jsx'
+import { IconDeshacer, IconChevron, Boton, Cabecera, Insignia, Selector, Tarjeta, Foco } from './components/ui.jsx'
 import MapView, { MiniMapa } from './components/MapView.jsx'
 import Kpis from './components/Kpis.jsx'
 import Tabla, { ordenInicial } from './components/Tabla.jsx'
@@ -11,6 +11,7 @@ import Dispersion from './components/Scatter.jsx'
 import ZonePanel from './components/ZonePanel.jsx'
 import { PlanCamiones, FilaCamiones, MiniCamiones } from './components/Camiones.jsx'
 import { Anadir } from './pages.jsx'
+import { Esqueleto } from './components/efectos.jsx'
 
 const FILTROS = { q: '', tipo: 'Todos', zona: 'Todas', camion: 'Todos', incumplen: true }
 const MAPA_MAX = 800, MAPA_MIN = 380, FRANJA_ALTO = 88, RESTO_BLOQUE = 182   // el mapa se pliega 1 px por cada px de scroll
@@ -33,7 +34,15 @@ function reductor(s, a) {
 // con una tarjeta superior: hueco de la bandeja, "Partir de", Deshacer, Descartar y Guardar.
 export default function PlanPropio({ estado, mapa, etiqueta, pasos, ir }) {
   const { s: ses, set: setSes, guardarPropio } = useSesion()
-  const [s, d] = useReducer(reductor, { vista: 'constructor', sel: null, hover: null, marcada: null, filtros: FILTROS, plegado: false, capa: 'Estado de la flota', ejes: { x: 'beneficio', y: 'perdidos' } })
+  const [s, d] = useReducer(reductor, { vista: 'constructor', tab: 'lista', sel: null, hover: null, marcada: null, filtros: FILTROS, plegado: false, capa: 'Estado de la flota', ejes: { x: 'beneficio', y: 'perdidos' } })
+  const [intro, setIntro] = useState(() => { try { return !sessionStorage.getItem('intro_plan_propio') } catch { return false } })   // texto introductorio (una vez por sesión)
+  const cerrarIntro = () => { setIntro(false); try { sessionStorage.setItem('intro_plan_propio', '1') } catch { /* sin almacenamiento */ } }
+  useEffect(() => {
+    if (!intro) return
+    const t = (e) => e.key === 'Escape' && cerrarIntro()
+    window.addEventListener('keydown', t)
+    return () => window.removeEventListener('keydown', t)
+  }, [intro])
   const [datos, setDatos] = useState(null)   // { base, candidatas }
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState(null)
@@ -159,8 +168,8 @@ export default function PlanPropio({ estado, mapa, etiqueta, pasos, ir }) {
   const preview = s.hover || (s.sel && ev && { ...ev, tarea: tareaSel }) || marcadaCand || null
   const activa = s.hover ? claveTarea(s.hover.camion, s.hover.tarea) : s.sel && tareaSel ? claveTarea(s.sel.camion, tareaSel) : s.marcada
 
-  if (error) return <div className="p-10"><h1 className="text-2xl font-bold">No se puede conectar con el servidor</h1><p className="mt-2 text-muted">{error}</p></div>
-  if (!base) return <div className="p-10 text-muted">Cargando…</div>
+  if (error) return <div role="alert"><h1 className="text-2xl font-bold">No se puede conectar con el servidor</h1><p className="mt-2 text-muted">{error}</p></div>
+  if (!base) return <div role="status" aria-label="Cargando el plan propio"><Esqueleto className="h-[48px] w-[620px]" /><Esqueleto className="mt-5 h-[64px]" /><Esqueleto className="mt-5 h-[120px]" /><Esqueleto className="mt-5 h-[480px]" /></div>
   const fecha = etiqueta.split(' · ')[0]
 
   if (s.vista === 'anadir') {
@@ -181,15 +190,18 @@ export default function PlanPropio({ estado, mapa, etiqueta, pasos, ir }) {
           <Boton variante="borde" className="!h-9 !px-4 text-[13px]" onClick={() => setConfDescartar(false)}>No</Boton>
         </span>
       ) : <Boton onClick={descartar} aria-label="Descartar el plan propio y volver a Seleccionar">Descartar</Boton>}
-      <Boton variante="primario" onClick={guardar} disabled={nTareas === 0} title={nTareas === 0 ? 'Añade al menos una tarea' : undefined} aria-label={`Guardar el plan propio en el hueco ${letra}`}>Guardar en el hueco {letra} <IconFlecha size={18} /></Boton>
+      <Boton variante="primario" onClick={guardar} disabled={nTareas === 0} title={nTareas === 0 ? 'Añade al menos una tarea' : undefined} aria-label={`Guardar el plan propio en el hueco ${letra}`}>Guardar en el hueco {letra}</Boton>
     </div>
   )
 
   return (
     <div>
       <div ref={hRef}>
-        <Cabecera titulo="Plan propio" etiqueta={etiqueta} pasos={pasos}
-          miga={[{ texto: 'Planificación', onClick: () => ir('/opciones') }, { texto: `Noche del ${fecha}` }, { texto: 'Plan propio' }]} />
+        <Cabecera titulo="Añade tareas a los camiones para montar tu plan" etiqueta={etiqueta}
+          subtitulo={<p>Tareas en tu plan: <span className="font-semibold text-ink">{nTareas}</span> · se guarda en el hueco {letra}</p>}
+          extra={<button type="button" onClick={() => setIntro(true)} aria-haspopup="dialog" className="inline-flex h-9 items-center gap-2 rounded-full border border-border-strong bg-white pl-1.5 pr-4 text-[13px] font-medium hover:border-brand">
+            <span aria-hidden="true" className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand text-[13px] font-bold text-white">?</span>Cómo se usa
+          </button>} />
         <Tarjeta className="px-5 py-3 flex items-center gap-4 mb-4">
           <Insignia letra={letra} size={28} />
           <div className="leading-tight">
@@ -211,7 +223,6 @@ export default function PlanPropio({ estado, mapa, etiqueta, pasos, ir }) {
       <div ref={bloqueRef} className="sticky top-0 z-30 bg-white pb-3 pt-1">
         <div ref={filaRef} className="overflow-hidden flex items-center justify-between gap-4" style={{ height: 0, opacity: 0 }}>
           <div className="flex items-center gap-4">
-            <Logo className="text-[19px] shrink-0" /><span className="text-border-strong">|</span>
             <h1 className="text-[26px] font-bold leading-none">Plan propio</h1>
           </div>
           {botones}
@@ -228,9 +239,9 @@ export default function PlanPropio({ estado, mapa, etiqueta, pasos, ir }) {
                   cargando={cargandoEv} onCambio={(v) => d({ t: 'sel', v })} onCerrar={() => abrirZona(null)} onAnadir={() => ev && !cargandoEv && anadirTarea(s.sel.camion, tareaSel)} />
               ) : (
                 <>
-                  <div className="border border-dashed border-border-strong rounded-2xl p-6 text-center">
-                    <div className="font-semibold text-[16px]">Haz clic en una zona</div>
-                    <div className="text-muted text-[13px] mt-1">Aquí aparecerá el menú: Cambiar o Reubicar</div>
+                  <div className="border border-dashed border-foco bg-foco-bg/40 rounded-2xl p-6 text-center">
+                    <div className="font-semibold text-[16px] inline-flex items-center justify-center gap-2.5"><Foco />Haz clic en una zona</div>
+                    <div className="text-muted text-[13px] mt-1">Después eliges Cambiar o Reubicar.</div>
                   </div>
                   <PlanCamiones base={base} ruta={ruta} preview={preview} />
                 </>
@@ -244,15 +255,33 @@ export default function PlanPropio({ estado, mapa, etiqueta, pasos, ir }) {
       </div>
       {s.sel && <div className="mt-4"><FilaCamiones base={base} ruta={ruta} preview={preview} /></div>}
 
-      <div ref={tablaRef} className="grid gap-4 items-start pb-16" style={{ gridTemplateColumns: 'minmax(0,1fr) 380px', marginTop: 32 }}>
+      <div ref={tablaRef} className="pb-16" style={{ marginTop: 32 }}>
         <Tabla base={base} candidatas={datos.candidatas} filtros={s.filtros} setFiltros={(v) => d({ t: 'filtros', v })} activa={activa} cargando={cargando}
           onHover={(c) => set({ hover: c })} onSelect={abrirDesdeCandidata} onAnadir={(c) => anadirTarea(c.camion, c.tarea.slice())}
-          mostrarAnadirPropia onAnadirPropia={() => set({ vista: 'anadir' })} />
-        <div className="mt-12">
-          <Dispersion candidatas={datos.candidatas} ejes={s.ejes} setEjes={(e) => set({ ejes: e })} activa={activa}
-            onSelect={abrirDesdeCandidata} onHover={(c) => set({ hover: c })} alto={330} />
-        </div>
+          mostrarAnadirPropia onAnadirPropia={() => set({ vista: 'anadir' })}
+          vista={s.tab} setVista={(v) => set({ tab: v })}
+          renderGrafico={(lista) => (
+            <Dispersion candidatas={lista} todas={datos.candidatas} ejes={s.ejes} setEjes={(e) => set({ ejes: e })} activa={activa}
+              onSelect={abrirDesdeCandidata} onHover={(c) => set({ hover: c })} alto={420} />
+          )} />
       </div>
+      {intro && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 p-6" onMouseDown={(e) => e.target === e.currentTarget && cerrarIntro()}>
+          <div role="dialog" aria-modal="true" aria-labelledby="titulo-intro-propio" className="w-full max-w-[640px] rounded-3xl bg-white p-10 shadow-[0_20px_60px_rgba(0,0,0,.35)]">
+            <h2 id="titulo-intro-propio" className="text-[30px] font-bold leading-tight tracking-[-0.02em]">Monta tu propio plan, tarea a tarea</h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-muted">Un plan es la lista de tareas que hará cada camión esta noche. Aquí lo construyes tú y, al guardarlo, entra en tu bandeja para compararlo con los demás.</p>
+            <ol className="mt-6 grid gap-3">
+              {[['Elige una zona', 'Haz clic en una zona del mapa, o en una tarea de la tabla de abajo.'], ['Define la tarea', 'Cambia patinetes o reubícalos, ajusta las cantidades y pulsa Añadir a la ruta. Los indicadores se actualizan al momento.'], ['Guarda el plan', 'Cuando tengas al menos una tarea, pulsa Guardar. Puedes deshacer cualquier cambio o descartar el plan.']].map(([t, d], i) => (
+                <li key={t} className="flex items-start gap-4 rounded-2xl bg-surface px-5 py-4">
+                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-[14px] font-bold text-white">{i + 1}</span>
+                  <div><div className="font-semibold">{t}</div><div className="text-[13.5px] leading-snug text-muted">{d}</div></div>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-8 flex justify-end"><Boton variante="primario" onClick={cerrarIntro} autoFocus>Entendido</Boton></div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

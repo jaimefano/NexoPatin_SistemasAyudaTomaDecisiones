@@ -97,19 +97,19 @@ export default function ZonePanel({ zona, estadoZona, sel, ev, base, ruta, maxRe
       )}
 
       {problemas.length > 0 && (
-        <div role="alert" className="bg-[#FDECEA] text-negative rounded-xl p-3 mb-3 text-[12.5px] flex gap-2"><IconAviso size={16} className="shrink-0 mt-0.5" /><div>{problemas.map((p, i) => <div key={i}>{p}</div>)}</div></div>
+        <div role="alert" className="bg-coral-bg text-negative rounded-xl p-3 mb-3 text-[12.5px] flex gap-2"><IconAviso size={16} className="shrink-0 mt-0.5" /><div>{problemas.map((p, i) => <div key={i}>{p}</div>)}</div></div>
       )}
       {ev?.avisos?.length > 0 && (
-        <div className="bg-[#FFF3D6] text-warning-ink rounded-xl p-3 mb-3 text-[12.5px] flex gap-2"><IconAviso size={16} className="shrink-0 mt-0.5" /><div>Incumple un límite: {ev.avisos.join(' · ')}. Puedes añadirla igualmente.</div></div>
+        <div className="bg-coral-bg text-warning-ink rounded-xl p-3 mb-3 text-[12.5px] flex gap-2"><IconAviso size={16} className="shrink-0 mt-0.5" /><div>Incumple un límite: {ev.avisos.join(' · ')}. Puedes añadirla igualmente.</div></div>
       )}
 
       <div className={cargando ? 'dim' : ''}>
-        <Efecto titulo={modo === 'CAMBIO' ? 'Efecto de la tarea (en vivo al mover los deslizadores)' : `Efecto de la tarea: ${zona} → ${sel.destino}`} ev={ev} />
+        <Efecto titulo={modo === 'CAMBIO' ? 'Efecto de la tarea' : `Efecto de la tarea: ${zona} → ${sel.destino}`} ev={ev} />
       </div>
 
       <div className="grid grid-cols-2 gap-3 mt-2 sticky bottom-0 bg-white pt-3 pb-1">
         <Boton onClick={onCerrar}>Cancelar</Boton>
-        <Boton variante="primario" disabled={!ev || cargando || problemas.length > 0} onClick={onAnadir}>Añadir a la ruta</Boton>
+        <Boton variante="borde" disabled={!ev || cargando || problemas.length > 0} onClick={onAnadir}>Añadir a la ruta</Boton>
       </div>
     </Tarjeta>
   )
