@@ -19,8 +19,11 @@ async function llamar(url, cuerpo) {
   return r.json()
 }
 
-export const postLogin = (usuario, clave) => llamar('/api/login', { usuario, clave })
-export const postRegistro = (nombre, correo, clave) => llamar('/api/registro', { nombre, correo, clave })
+// La bandeja, la elección y los límites viven en sessionStorage del navegador, no en la cuenta: se borran al entrar y al salir
+// para que otra persona que use el mismo navegador no vea el trabajo de la anterior.
+const limpiarLocal = () => { try { sessionStorage.removeItem('satd-sesion-v2') } catch { /* sin almacenamiento */ } }
+export const postLogin = (usuario, clave) => llamar('/api/login', { usuario, clave }).then((u) => { limpiarLocal(); return u })
+export const postRegistro = (nombre, correo, clave) => llamar('/api/registro', { nombre, correo, clave }).then((u) => { limpiarLocal(); return u })
 export const postLogout = () => llamar('/api/logout', {})
 export const getYo = () => llamar('/api/yo')
 export const getEstado = () => llamar('/api/estado')
@@ -40,5 +43,6 @@ export const getDemandaHoraria = () => llamar('/api/demanda_horaria')
 // Cierra la sesión en el servidor y vuelve a la portada
 export async function salir() {
   try { await postLogout() } catch { /* aunque falle, se sale */ }
+  limpiarLocal()
   window.location.assign('/')
 }

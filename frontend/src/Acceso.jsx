@@ -52,7 +52,7 @@ export default function Acceso({ ir }) {
     try {
       const u = crear ? await postRegistro(v.nombre.trim(), v.correo.trim(), v.clave) : await postLogin(v.correo.trim(), v.clave)
       if (u?.rol === 'admin') { window.location.assign('/admin'); return }
-      ir('/inicio')
+      window.location.assign('/inicio')        // recarga completa: parte de un estado limpio
     } catch (err) {
       setFallo(err.message)
       setEnviando(false)
