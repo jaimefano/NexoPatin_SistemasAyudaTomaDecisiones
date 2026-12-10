@@ -19,7 +19,7 @@ es del jefe.
 
 - La noche que se planifica es la de **hoy** (hora de España) y el horizonte son los **3 días siguientes**, cada uno con su
   tipo de día (laborable o fin de semana).
-- El **administrador** carga cada noche el estado de la flota (patinetes cargados y bajos por zona y stock del taller).
+- El **administrador** (usuario `admin`) entra directamente en `/admin` y solo carga cada noche el estado de la flota (patinetes cargados y bajos por zona y stock del taller); no planifica: esa parte es del jefe.
 - **Perfil:** datos de la cuenta, rutas enviadas en noches anteriores y cierre de sesión.
 
 ## Desplegar (Docker)
@@ -36,7 +36,7 @@ docker compose up -d --build
 La web queda en `http://<servidor>:8000`. Se entra desde la portada (**Entrar**) iniciando sesión o creando una cuenta.
 El administrador es el usuario `admin`, con la contraseña de `.env` (solo se aplica la primera vez, al crear la base de datos).
 
-Cuando la web se sirva por **HTTPS** (con un proxy como Caddy delante), poner `SATD_COOKIE_SEGURA=1` en `.env`.
+Cuando la web se sirva por **HTTPS** (con un proxy como Caddy o un túnel de Cloudflare delante), poner `SATD_COOKIE_SEGURA=1` en `.env`.
 
 ### Copia de seguridad de los datos
 
@@ -67,5 +67,3 @@ Datos/        Entradas del modelo: mapa de zonas, tiempos, ingresos y escenarios
 
 - Toda la API exige sesión (cookie `HttpOnly`, 12 horas) salvo el inicio de sesión y el registro; la del administrador exige su rol.
 - Contraseñas guardadas con PBKDF2 y sal; tras 5 intentos fallidos se bloquea el inicio de sesión unos minutos.
-
-Más detalle técnico en [`LEEME_Interfaz.txt`](LEEME_Interfaz.txt).
